@@ -1,0 +1,2482 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>디지몬 택틱스: 디지털 커넥트</title>
+    <!-- PWA 앱 설치 및 전체화면 설정 -->
+    <link rel="manifest" href="./manifest.json">
+    <meta name="theme-color" content="#060b16">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="디지몬 택틱스">
+    <link rel="icon" type="image/png" href="./icon.png">
+    <link rel="apple-touch-icon" href="./icon.png">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&family=Orbitron:wght@600;800;900&display=swap" rel="stylesheet">
+    <style>
+        :root { --battle-speed: 1; }
+        * {
+            font-family: 'Noto Sans KR', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            user-select: none;
+            box-sizing: border-box;
+        }
+        .font-cyber { font-family: 'Orbitron', 'Noto Sans KR', sans-serif; }
+        body {
+            background-color: #030712;
+            color: #f1f5f9;
+            margin: 0;
+            padding: 0;
+            overflow: hidden;
+        }
+        ::-webkit-scrollbar { width: 4px; height: 4px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.4); }
+        ::-webkit-scrollbar-thumb { background: rgba(6, 182, 212, 0.45); border-radius: 4px; }
+
+        .cyber-bg {
+            background: radial-gradient(circle at 50% 18%, #0f172a 0%, #050a18 65%, #02040a 100%);
+        }
+        .holo-card {
+            background: linear-gradient(145deg, rgba(15, 23, 42, 0.93), rgba(9, 14, 28, 0.97));
+            border: 1px solid rgba(56, 189, 248, 0.24);
+            box-shadow: 0 4px 18px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+        }
+        .ultra-frame {
+            border: 1.5px solid rgba(250, 204, 21, 0.85);
+            box-shadow: 0 0 14px rgba(250, 204, 21, 0.35), inset 0 0 10px rgba(56, 189, 248, 0.25);
+        }
+        .cyber-btn { transition: transform 0.1s ease, filter 0.15s ease; }
+        .cyber-btn:active:not(:disabled) { transform: scale(0.95); filter: brightness(0.9); }
+        .cyber-btn:disabled { opacity: 0.42; cursor: not-allowed; }
+        .train-hold-btn {
+            user-select: none;
+            -webkit-user-select: none;
+            -webkit-touch-callout: none;
+            touch-action: manipulation;
+        }
+        .train-btn-holding {
+            transform: scale(0.95);
+            border-color: #38bdf8 !important;
+            background: linear-gradient(180deg, rgba(14, 116, 144, 0.55), rgba(30, 58, 138, 0.65)) !important;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.55), inset 0 0 8px rgba(250, 204, 21, 0.25);
+        }
+
+        @keyframes dashUp {
+            0% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(-20px) scale(1.08); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        @keyframes dashDown {
+            0% { transform: translateY(0) scale(1); }
+            45% { transform: translateY(20px) scale(1.08); }
+            100% { transform: translateY(0) scale(1); }
+        }
+        @keyframes hitShake {
+            0%, 100% { transform: translateX(0); filter: brightness(1); }
+            25% { transform: translateX(-6px); filter: brightness(2) drop-shadow(0 0 10px #f43f5e); }
+            55% { transform: translateX(6px); filter: brightness(1.6) drop-shadow(0 0 10px #f43f5e); }
+            80% { transform: translateX(-4px); }
+        }
+        @keyframes healPulse {
+            0% { filter: brightness(1); transform: scale(1); }
+            50% { filter: brightness(1.5) drop-shadow(0 0 14px #22c55e); transform: scale(1.07); }
+            100% { filter: brightness(1); transform: scale(1); }
+        }
+        @keyframes floatDmg {
+            0% { opacity: 1; transform: translate(-50%, 0) scale(0.85); }
+            25% { opacity: 1; transform: translate(-50%, -14px) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -36px) scale(0.95); }
+        }
+        @keyframes toastSlide {
+            0% { opacity: 0; transform: translate(-50%, -16px); }
+            12% { opacity: 1; transform: translate(-50%, 0); }
+            88% { opacity: 1; transform: translate(-50%, 0); }
+            100% { opacity: 0; transform: translate(-50%, -12px); }
+        }
+
+        .anim-dash-up { animation: dashUp calc(0.32s / var(--battle-speed)) ease-out; }
+        .anim-dash-down { animation: dashDown calc(0.32s / var(--battle-speed)) ease-out; }
+        .anim-hit { animation: hitShake calc(0.36s / var(--battle-speed)) ease-in-out; }
+        .anim-heal { animation: healPulse calc(0.45s / var(--battle-speed)) ease-out; }
+        .dmg-float {
+            position: absolute;
+            left: 50%;
+            top: 10%;
+            z-index: 40;
+            pointer-events: none;
+            font-weight: 900;
+            white-space: nowrap;
+            text-shadow: 0 2px 6px #000, 0 0 2px #000;
+            animation: floatDmg calc(0.75s / var(--battle-speed)) ease-out forwards;
+        }
+        .toast-item { animation: toastSlide 2.2s ease-in-out forwards; }
+    </style>
+</head>
+<body class="flex justify-center items-center min-h-[100dvh]">
+
+    <!-- 모바일 프레임 (최대 440px) -->
+    <div id="app-shell" class="w-full max-w-[440px] h-[100dvh] cyber-bg flex flex-col relative overflow-hidden border-x border-cyan-500/20 shadow-[0_0_50px_rgba(0,0,0,0.95)]">
+
+        <!-- 상단 헤더 -->
+        <header class="bg-slate-950/95 border-b border-cyan-500/25 px-3 py-2 flex items-center justify-between gap-2 shrink-0 z-20">
+            <div class="min-w-0">
+                <div class="text-[11px] font-cyber font-black tracking-wider text-cyan-300 leading-none">DIGIMON TACTICS</div>
+                <div class="text-[10px] text-slate-400 mt-0.5 truncate">디지털 커넥트 · <span id="ui-party-power" class="text-amber-300 font-bold">전투력 0</span></div>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+                <div class="bg-slate-900 border border-amber-500/30 rounded-lg px-2 py-1 text-[11px] font-bold text-amber-300 flex items-center gap-1">
+                    <span>🪙</span><span id="ui-bit">0</span>
+                </div>
+                <div class="bg-slate-900 border border-cyan-500/30 rounded-lg px-2 py-1 text-[11px] font-bold text-cyan-300 flex items-center gap-1">
+                    <span>💠</span><span id="ui-cores">0</span>
+                </div>
+                <button onclick="openResetModal()" title="데이터 초기화" class="cyber-btn w-7 h-7 rounded-lg bg-slate-900 border border-slate-700 text-slate-400 hover:text-rose-400 flex items-center justify-center text-xs">↺</button>
+            </div>
+        </header>
+
+        <!-- 메인 콘텐츠 -->
+        <main class="flex-1 overflow-y-auto relative flex flex-col">
+
+            <!-- ================= 1. 전투 탭 ================= -->
+            <section id="tab-battle" class="flex-1 flex flex-col p-2.5 gap-2 h-full">
+
+                <!-- 1-A. 스테이지 선택 화면 -->
+                <div id="view-stage-select" class="flex-1 flex flex-col gap-2 min-h-0">
+                    <div class="holo-card rounded-2xl p-3 shrink-0">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-black text-cyan-300">🌐 디지털 월드 (7챕터 · 28스테이지)</span>
+                            <span class="text-[10px] text-slate-400">🛡️&gt;☣️&gt;💾&gt;🛡️ · ✦프리</span>
+                        </div>
+                        <div id="world-tabs" class="flex gap-1.5 overflow-x-auto pb-1"></div>
+                    </div>
+                    <div id="stage-list" class="flex flex-col gap-2 flex-1 overflow-y-auto pb-2"></div>
+                </div>
+
+                <!-- 1-B. 실시간 전투 화면 -->
+                <div id="view-combat" class="hidden flex-1 flex-col gap-2 min-h-0 relative">
+                    <!-- 반복 전투 HUD -->
+                    <div id="repeat-hud" class="hidden bg-purple-950/85 border border-purple-400/50 rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2 shrink-0">
+                        <div class="text-[11px] font-bold text-purple-200 truncate">
+                            🔁 반복 <span id="repeat-hud-count" class="text-amber-300 font-black">1/10</span> · 🪙<span id="repeat-hud-bit" class="text-amber-300">0</span>
+                        </div>
+                        <button onclick="stopRepeatBattle('사용자 수동 중단')" class="cyber-btn px-2 py-1 rounded-lg bg-rose-600 text-white text-[10px] font-black shrink-0">반복 중단</button>
+                    </div>
+
+                    <!-- 전투 상단 바 -->
+                    <div class="holo-card rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-1.5 shrink-0">
+                        <div class="min-w-0 flex-1">
+                            <div id="combat-stage-title" class="text-[11px] font-black text-cyan-300 truncate">1-1 시작의 마을</div>
+                            <div id="turn-timeline" class="flex items-center gap-1 mt-1 overflow-hidden"></div>
+                        </div>
+                        <div class="flex items-center gap-1 shrink-0">
+                            <button onclick="toggleAutoBattle()" id="btn-auto" class="cyber-btn px-2 py-1.5 rounded-lg border text-[10px] font-black">AUTO</button>
+                            <button onclick="toggleBattleSpeed()" id="btn-speed" class="cyber-btn px-2 py-1.5 rounded-lg border text-[10px] font-cyber font-black">1X</button>
+                            <button onclick="retreatBattle()" class="cyber-btn px-2 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">후퇴</button>
+                        </div>
+                    </div>
+
+                    <!-- 전투 아레나 -->
+                    <div id="battle-arena" class="holo-card rounded-2xl p-2.5 flex-1 min-h-[240px] flex flex-col justify-between relative overflow-hidden">
+                        <div class="absolute inset-0 opacity-10 pointer-events-none" style="background-image: radial-gradient(#38bdf8 1px, transparent 1px); background-size: 18px 18px;"></div>
+
+                        <!-- 적군 3슬롯 -->
+                        <div id="enemy-row" class="grid grid-cols-3 gap-1.5 z-10"></div>
+
+                        <!-- 중앙 구분선 -->
+                        <div class="flex items-center justify-center gap-2 my-1 z-10">
+                            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent"></div>
+                            <span class="text-[10px] font-cyber font-black text-cyan-400/70">VS</span>
+                            <div class="h-px flex-1 bg-gradient-to-r from-transparent via-cyan-500/40 to-transparent"></div>
+                        </div>
+
+                        <!-- 아군 3슬롯 -->
+                        <div id="ally-row" class="grid grid-cols-3 gap-1.5 z-10"></div>
+
+                        <!-- 전투 결과 오버레이 -->
+                        <div id="battle-result-overlay" class="hidden absolute inset-0 bg-slate-950/92 backdrop-blur-sm z-30 flex flex-col items-center justify-center p-4 text-center">
+                            <div id="result-title" class="text-2xl font-black font-cyber text-cyan-300 mb-1">VICTORY!</div>
+                            <div id="result-rewards" class="text-xs font-bold text-amber-300 mb-2"></div>
+                            <div id="result-scans" class="text-[11px] text-cyan-200 mb-3 max-h-20 overflow-y-auto"></div>
+                            <div id="result-repeat-countdown" class="hidden text-xs font-black text-purple-300 mb-3 animate-pulse"></div>
+                            <div class="flex flex-wrap gap-2 justify-center w-full max-w-[300px]">
+                                <button onclick="closeBattleResult('retry')" class="cyber-btn flex-1 py-2.5 px-3 rounded-xl bg-cyan-600 text-white font-black text-xs">재도전</button>
+                                <button id="btn-result-next" onclick="closeBattleResult('next')" class="cyber-btn flex-1 py-2.5 px-3 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs">다음 스테이지</button>
+                                <button onclick="closeBattleResult('stages')" class="cyber-btn w-full py-2 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 font-bold text-xs">스테이지로</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 전투 로그 -->
+                    <div id="battle-log" class="bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 text-[11px] text-slate-200 h-10 flex items-center justify-center text-center leading-tight shrink-0">
+                        전투 준비 완료!
+                    </div>
+
+                    <!-- 디스크 선택 패널 -->
+                    <div id="disc-panel" class="hidden bg-slate-900 border border-emerald-500/40 rounded-xl p-2 shrink-0">
+                        <div class="flex items-center justify-between mb-1.5">
+                            <span class="text-[11px] font-bold text-emerald-300">💿 사용할 디스크 선택</span>
+                            <button onclick="toggleDiscPanel(false)" class="text-[10px] text-slate-400 px-1.5 py-0.5 rounded bg-slate-800">닫기</button>
+                        </div>
+                        <div class="grid grid-cols-3 gap-1.5">
+                            <button onclick="useBattleDisc('hp')" id="btn-disc-hp" class="cyber-btn py-2 px-1.5 rounded-lg bg-emerald-950/80 border border-emerald-500/40 text-[10px] font-bold text-emerald-200">HP 회복 (<span id="cnt-disc-hp">0</span>)</button>
+                            <button onclick="useBattleDisc('sp')" id="btn-disc-sp" class="cyber-btn py-2 px-1.5 rounded-lg bg-sky-950/80 border border-sky-500/40 text-[10px] font-bold text-sky-200">SP 회복 (<span id="cnt-disc-sp">0</span>)</button>
+                            <button onclick="useBattleDisc('revive')" id="btn-disc-revive" class="cyber-btn py-2 px-1.5 rounded-lg bg-amber-950/80 border border-amber-500/40 text-[10px] font-bold text-amber-200">부활 (<span id="cnt-disc-revive">0</span>)</button>
+                        </div>
+                    </div>
+
+                    <!-- 하단 전투 액션 버튼 -->
+                    <div id="battle-controls" class="grid grid-cols-2 gap-2 shrink-0">
+                        <button onclick="playerAction('attack')" id="btn-act-attack" class="cyber-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-rose-600 to-rose-700 border border-rose-400/40 text-white font-black text-xs">
+                            ⚔️ 일반 공격 <span class="block text-[9px] font-normal text-rose-100">SP +12 회복</span>
+                        </button>
+                        <button onclick="playerAction('skill')" id="btn-act-skill" class="cyber-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-cyan-600 to-blue-700 border border-cyan-400/40 text-white font-black text-xs">
+                            ✨ <span id="btn-skill-name">필살기</span> <span id="btn-skill-sp" class="block text-[9px] font-normal text-cyan-100">SP 25</span>
+                        </button>
+                        <button onclick="playerAction('guard')" id="btn-act-guard" class="cyber-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-slate-700 to-slate-800 border border-sky-400/40 text-white font-black text-xs">
+                            🛡️ 방어 / 차지 <span class="block text-[9px] font-normal text-sky-200">피해 50%↓ · SP +25</span>
+                        </button>
+                        <button onclick="toggleDiscPanel()" id="btn-act-disc" class="cyber-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-emerald-600 to-emerald-700 border border-emerald-400/40 text-white font-black text-xs">
+                            💿 디스크 사용 <span class="block text-[9px] font-normal text-emerald-100">회복 / 부활 아이템</span>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- ================= 2. 파티/육성 탭 ================= -->
+            <section id="tab-train" class="hidden flex-col p-3 gap-3">
+                <div class="holo-card rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h2 class="text-xs font-black text-cyan-300">⚔️ 출격 파티 (최대 3마리)</h2>
+                        <span class="text-[10px] text-slate-400">터치하여 상세 육성</span>
+                    </div>
+                    <div id="train-party-slots" class="grid grid-cols-3 gap-2"></div>
+                </div>
+
+                <div id="train-detail-card" class="holo-card rounded-2xl p-3.5"></div>
+
+                <div class="holo-card rounded-2xl p-3">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-black text-slate-200">📦 디지몬 박스 (<span id="box-count">0</span>)</h3>
+                        <span class="text-[10px] text-slate-400">터치: 선택 / 파티 편성</span>
+                    </div>
+                    <div id="train-box-grid" class="grid grid-cols-3 gap-2 max-h-56 overflow-y-auto pr-0.5"></div>
+                </div>
+            </section>
+
+            <!-- ================= 3. 디지랩 탭 ================= -->
+            <section id="tab-lab" class="hidden flex-col p-3 gap-3">
+                <div class="holo-card rounded-2xl p-3.5 border-purple-500/40">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <h2 class="text-sm font-black text-purple-300">🥚 디지타마 부화 (소환)</h2>
+                        <span class="text-[10px] text-slate-400">3단계 부화 시스템</span>
+                    </div>
+                    <p class="text-[11px] text-slate-300 mb-3">Bit나 데이터 코어로 다양한 등급의 디지몬을 부화시킵니다.</p>
+                    <div class="grid grid-cols-3 gap-1.5">
+                        <button onclick="hatchEgg('normal')" class="cyber-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-amber-600 to-orange-700 text-white font-black text-[11px] shadow">
+                            🥚 일반<br><span class="text-[9px] font-normal text-amber-100">성장기 100%</span><br><span class="text-[10px] text-amber-200">🪙 300</span>
+                        </button>
+                        <button onclick="hatchEgg('rare')" class="cyber-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-purple-600 to-indigo-700 text-white font-black text-[11px] shadow">
+                            ✨ 레어<br><span class="text-[9px] font-normal text-purple-100">희귀/성숙기</span><br><span class="text-[10px] text-purple-200">💠 3 코어</span>
+                        </button>
+                        <button onclick="hatchEgg('legend')" class="cyber-btn py-2.5 px-2 rounded-xl bg-gradient-to-b from-cyan-500 via-blue-600 to-purple-700 border border-amber-300/60 text-white font-black text-[11px] shadow">
+                            👑 전설<br><span class="text-[9px] font-normal text-cyan-100">완전체~궁극체</span><br><span class="text-[10px] text-amber-300">💠 10 코어</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="holo-card rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-black text-cyan-300">📡 스캔 데이터 &amp; 디지컨버트</h3>
+                        <span class="text-[10px] text-amber-300">200% 시 재능+10</span>
+                    </div>
+                    <div id="lab-scan-list" class="flex flex-col gap-2 max-h-60 overflow-y-auto"></div>
+                </div>
+
+                <div class="holo-card rounded-2xl p-3.5">
+                    <h3 class="text-xs font-black text-emerald-300 mb-2">🏪 보급품 &amp; 칩셋 상점</h3>
+                    <div class="grid grid-cols-3 gap-1.5 mb-2.5">
+                        <button onclick="buyDisc('hp', 80)" class="cyber-btn p-2 rounded-xl bg-slate-900 border border-emerald-500/30 text-center">
+                            <div class="text-[11px] font-bold text-emerald-300">HP 디스크</div>
+                            <div class="text-[10px] text-amber-300 mt-0.5">🪙 80</div>
+                        </button>
+                        <button onclick="buyDisc('sp', 80)" class="cyber-btn p-2 rounded-xl bg-slate-900 border border-sky-500/30 text-center">
+                            <div class="text-[11px] font-bold text-sky-300">SP 디스크</div>
+                            <div class="text-[10px] text-amber-300 mt-0.5">🪙 80</div>
+                        </button>
+                        <button onclick="buyDisc('revive', 200)" class="cyber-btn p-2 rounded-xl bg-slate-900 border border-amber-500/30 text-center">
+                            <div class="text-[11px] font-bold text-amber-300">부활 디스크</div>
+                            <div class="text-[10px] text-amber-300 mt-0.5">🪙 200</div>
+                        </button>
+                    </div>
+                    <div id="lab-chip-shop" class="grid grid-cols-2 gap-1.5"></div>
+                </div>
+            </section>
+
+            <!-- ================= 4. 도감 탭 ================= -->
+            <section id="tab-dex" class="hidden flex-col p-3 gap-3">
+                <div class="holo-card rounded-2xl p-3.5">
+                    <div class="flex items-center justify-between mb-1.5 gap-2">
+                        <h2 class="text-sm font-black text-cyan-300 truncate">📖 디지몬 도감 (DIGIDEX)</h2>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button onclick="openImageListModal()" class="cyber-btn px-2 py-1 rounded-lg bg-slate-800 border border-cyan-500/40 text-cyan-200 text-[10px] font-bold">🖼️ 이미지 ID</button>
+                            <span id="dex-progress-text" class="text-xs font-black text-amber-400">0 / 109 (0%)</span>
+                        </div>
+                    </div>
+                    <div class="w-full h-2.5 bg-slate-900 rounded-full overflow-hidden border border-cyan-500/30 mb-2.5">
+                        <div id="dex-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-purple-500 transition-all duration-300" style="width:0%"></div>
+                    </div>
+                    <div class="flex items-center justify-between bg-slate-950/80 border border-amber-500/30 rounded-xl px-2.5 py-2 mb-2.5">
+                        <div class="text-[10px] text-slate-300">
+                            <span class="text-amber-300 font-black">🏆 도감 보너스:</span> <span id="dex-bonus-text">파티 ATK/HP +0%</span>
+                        </div>
+                        <button onclick="openDexMilestoneModal()" id="btn-dex-milestone" class="cyber-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-400/50 text-amber-300 text-[10px] font-black">보상 확인</button>
+                    </div>
+                    <div id="dex-tier-filters" class="flex gap-1 overflow-x-auto pb-1 mb-1.5"></div>
+                    <div id="dex-attr-filters" class="flex gap-1 overflow-x-auto pb-0.5"></div>
+                </div>
+                <div id="dex-grid" class="grid grid-cols-3 gap-2 pb-4"></div>
+            </section>
+
+        </main>
+
+        <!-- 하단 고정 4탭 네비게이션 -->
+        <nav class="bg-slate-950/95 border-t border-cyan-500/25 grid grid-cols-4 px-1.5 py-1.5 shrink-0 z-20">
+            <button onclick="switchTab('battle')" id="nav-battle" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-cyan-300 bg-cyan-500/15">
+                <span class="text-base leading-none">⚔️</span>
+                <span class="text-[10px] font-bold mt-1">전투</span>
+            </button>
+            <button onclick="switchTab('train')" id="nav-train" class="flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+                <span class="text-base leading-none">🧬</span>
+                <span class="text-[10px] font-bold mt-1">파티/육성</span>
+            </button>
+            <button onclick="switchTab('lab')" id="nav-lab" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+                <span id="badge-lab" class="hidden absolute top-1 right-5 w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="text-base leading-none">🧪</span>
+                <span class="text-[10px] font-bold mt-1">디지랩</span>
+            </button>
+            <button onclick="switchTab('dex')" id="nav-dex" class="relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400">
+                <span id="badge-dex" class="hidden absolute top-1 right-5 w-2 h-2 rounded-full bg-amber-400"></span>
+                <span class="text-base leading-none">📖</span>
+                <span class="text-[10px] font-bold mt-1">도감</span>
+            </button>
+        </nav>
+
+        <!-- 토스트 알림 -->
+        <div id="toast-container" class="pointer-events-none fixed top-14 left-1/2 -translate-x-1/2 z-50 w-full max-w-[380px] flex flex-col items-center gap-1.5"></div>
+
+        <!-- 공용 모달 -->
+        <div id="custom-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-slate-900 border border-cyan-500/40 rounded-2xl max-w-[360px] w-full p-4 shadow-2xl max-h-[85dvh] flex flex-col">
+                <h3 id="modal-title" class="text-sm font-black text-cyan-300 mb-2 shrink-0">알림</h3>
+                <div id="modal-body" class="text-xs text-slate-200 overflow-y-auto mb-4"></div>
+                <div class="flex gap-2 justify-end shrink-0">
+                    <button id="modal-cancel-btn" onclick="closeModal()" class="cyber-btn px-3.5 py-2 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">닫기</button>
+                    <button id="modal-confirm-btn" class="cyber-btn px-3.5 py-2 rounded-xl bg-cyan-600 text-white text-xs font-black">확인</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 반복 전투 설정 모달 -->
+        <div id="repeat-setup-modal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-slate-900 border border-purple-500/50 rounded-2xl max-w-[350px] w-full p-4 shadow-2xl">
+                <h3 class="text-sm font-black text-purple-300 mb-1">🔁 반복 전투 설정</h3>
+                <div id="repeat-setup-stage-name" class="text-xs text-slate-300 mb-3">1-1 시작의 마을</div>
+                <div class="text-[11px] font-bold text-slate-400 mb-1.5">반복 횟수</div>
+                <div class="grid grid-cols-4 gap-1.5 mb-3" id="repeat-count-btns">
+                    <button onclick="selectRepeatCount(5)" data-cnt="5" class="rep-cnt-btn py-2 rounded-xl border text-xs font-black">5회</button>
+                    <button onclick="selectRepeatCount(10)" data-cnt="10" class="rep-cnt-btn py-2 rounded-xl border text-xs font-black">10회</button>
+                    <button onclick="selectRepeatCount(20)" data-cnt="20" class="rep-cnt-btn py-2 rounded-xl border text-xs font-black">20회</button>
+                    <button onclick="selectRepeatCount(0)" data-cnt="0" class="rep-cnt-btn py-2 rounded-xl border text-xs font-black">∞ 무제한</button>
+                </div>
+                <div class="space-y-2 mb-4 text-xs text-slate-200">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="opt-repeat-heal" checked class="accent-cyan-500">
+                        <span>매 전투 시작 시 파티 자동 회복</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="opt-repeat-scan" class="accent-cyan-500">
+                        <span>신규 디지몬 스캔 100% 달성 시 중단</span>
+                    </label>
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="opt-repeat-6x" checked class="accent-amber-500">
+                        <span>⚡ 6배속 자동 활성화</span>
+                    </label>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="closeRepeatSetup()" class="cyber-btn flex-1 py-2.5 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">취소</button>
+                    <button onclick="confirmStartRepeat()" class="cyber-btn flex-1 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-cyan-600 text-white text-xs font-black">반복 시작</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 반복 전투 리포트 모달 -->
+        <div id="repeat-report-modal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+            <div class="bg-slate-900 border border-cyan-500/50 rounded-2xl max-w-[350px] w-full p-4 shadow-2xl">
+                <h3 class="text-sm font-black text-cyan-300 mb-1">📊 반복 전투 누적 리포트</h3>
+                <div id="report-reason" class="text-[11px] text-amber-300 mb-3"></div>
+                <div id="report-body" class="space-y-2 text-xs text-slate-200 mb-4 max-h-60 overflow-y-auto"></div>
+                <div class="flex gap-2">
+                    <button onclick="restartRepeatFromReport()" class="cyber-btn flex-1 py-2.5 rounded-xl bg-purple-600 text-white text-xs font-black">🔁 다시 반복</button>
+                    <button onclick="closeRepeatReportToStages()" class="cyber-btn flex-1 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-slate-200 text-xs font-bold">스테이지로</button>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+    (function () {
+        'use strict';
+
+        /* ==========================================================================
+           1. 상수, 속성, 티어, 칩셋, 도감 마일스톤, 109종 디지몬 마스터 DB
+           ========================================================================== */
+        const SAVE_KEY = 'digimon_tactics_dc_save_v4';
+        const MAX_LV = 99;
+        const MAX_TALENT = 100;
+
+        const ATTR_INFO = {
+            vaccine: { name: '백신', icon: '🛡️', color: 'text-sky-300' },
+            virus:   { name: '바이러스', icon: '☣️', color: 'text-rose-400' },
+            data:    { name: '데이터', icon: '💾', color: 'text-emerald-300' },
+            free:    { name: '프리', icon: '✦', color: 'text-amber-300' }
+        };
+
+        const STAGE_BADGE = {
+            1: { label: '성장기', cls: 'bg-slate-800 border-slate-600 text-slate-300' },
+            2: { label: '성숙기', cls: 'bg-emerald-950 border-emerald-500/60 text-emerald-300' },
+            3: { label: '완전체', cls: 'bg-sky-950 border-sky-500/60 text-sky-300' },
+            4: { label: '궁극체', cls: 'bg-purple-950 border-purple-400/70 text-purple-200' },
+            5: { label: '초궁극체', cls: 'bg-gradient-to-r from-amber-500/30 to-cyan-500/30 border-amber-400 text-amber-200' }
+        };
+
+        const CHIPS_DB = [
+            { id: 'c_atk1', name: '공격 칩 Lv.1', stat: 'atk', val: 12, cost: 160 },
+            { id: 'c_hp1',  name: '체력 칩 Lv.1', stat: 'hp',  val: 80, cost: 160 },
+            { id: 'c_def1', name: '방어 칩 Lv.1', stat: 'def', val: 10, cost: 160 },
+            { id: 'c_spd1', name: '속도 칩 Lv.1', stat: 'spd', val: 8,  cost: 160 },
+            { id: 'c_atk2', name: '공격 칩 Lv.2', stat: 'atk', val: 32, cost: 520 },
+            { id: 'c_hp2',  name: '체력 칩 Lv.2', stat: 'hp',  val: 220, cost: 520 },
+            { id: 'c_def2', name: '방어 칩 Lv.2', stat: 'def', val: 26, cost: 520 },
+            { id: 'c_spd2', name: '속도 칩 Lv.2', stat: 'spd', val: 18, cost: 520 }
+        ];
+
+        const DEX_MILESTONES = [
+            { count: 10,  bit: 500,   cores: 2,  bonusPct: 5 },
+            { count: 20,  bit: 1000,  cores: 4,  bonusPct: 10 },
+            { count: 35,  bit: 1800,  cores: 6,  bonusPct: 15 },
+            { count: 50,  bit: 3000,  cores: 10, bonusPct: 22 },
+            { count: 70,  bit: 5000,  cores: 15, bonusPct: 30 },
+            { count: 90,  bit: 8000,  cores: 22, bonusPct: 40 },
+            { count: 100, bit: 15000, cores: 35, bonusPct: 55 }
+        ];
+
+        const SPECIES_DB = {};
+        function addSp(id, name, stage, attr, motif, c1, c2, hp, sp, atk, def, spd, skName, skType, skSp, skMult, skDesc, prev, evos, lore) {
+            SPECIES_DB[id] = {
+                id, name, stage, attr, motif, c1, c2, hp, sp, atk, def, spd,
+                skill: { name: skName, type: skType, sp: skSp, mult: skMult, desc: skDesc },
+                prev: prev || null,
+                evos: evos || [],
+                lore: lore || `${name} - 디지털 월드의 강인한 디지몬.`
+            };
+        }
+
+        // 1. 아구몬 라인 (7)
+        addSp('agumon', '아구몬', 1, 'vaccine', 'dino', '#f59e0b', '#fef08a', 110, 50, 24, 14, 15, '꼬마 불꽃', 'single', 20, 1.55, '입에서 작은 화염구를 발사한다.', null, [{to:'greymon',reqLv:8,reqBond:5},{to:'tyranomon',reqLv:8,reqBond:5}], '용기의 문장을 계승하는 파충류형 디지몬.');
+        addSp('greymon', '그레이몬', 2, 'vaccine', 'dino', '#ea580c', '#38bdf8', 175, 65, 38, 24, 19, '메가 플레임', 'single', 25, 1.7, '초고열 화염탄을 날린다.', 'agumon', [{to:'metalgreymon',reqLv:18,reqBond:15},{to:'skullgreymon',reqLv:18,reqBond:5}], '단단한 두개골 갑각을 가진 거대 공룡 디지몬.');
+        addSp('tyranomon', '티라노몬', 2, 'data', 'dino', '#dc2626', '#fbbf24', 185, 60, 35, 26, 17, '파이어 브레스', 'aoe', 28, 1.35, '전방에 화염 숨결을 뿜는다.', 'agumon', [{to:'metalgreymon',reqLv:18,reqBond:10}], '야생의 본능을 간직한 붉은 공룡 디지몬.');
+        addSp('metalgreymon', '메탈그레이몬', 3, 'vaccine', 'dino', '#f97316', '#94a3b8', 265, 85, 58, 36, 25, '기가 디스트로이어', 'aoe', 35, 1.5, '가슴에서 유기체 미사일을 발사한다.', 'greymon', [{to:'wargreymon',reqLv:32,reqBond:25}], '신체의 절반을 사이보그화한 완전체.');
+        addSp('skullgreymon', '스컬그레이몬', 3, 'virus', 'dino', '#e2e8f0', '#a855f7', 250, 80, 64, 30, 23, '그라운드 제로', 'single', 35, 2.0, '등의 유기체 미사일로 파괴한다.', 'greymon', [{to:'blackwargreymon',reqLv:32,reqBond:20}], '투쟁 본능만이 남아 뼈만 남은 암흑 진화체.');
+        addSp('wargreymon', '워그레이몬', 4, 'vaccine', 'knight', '#f59e0b', '#e2e8f0', 370, 110, 86, 54, 34, '가이아 포스', 'aoe', 45, 1.7, '대기의 에너지를 모아 초거대 화염구를 투척한다.', 'metalgreymon', [{to:'omegamon',reqLv:50,reqBond:40}], '크롬디지조이드 갑옷을 두른 최강의 용인형 전사.');
+        addSp('omegamon', '오메가몬', 5, 'vaccine', 'knight', '#f8fafc', '#38bdf8', 520, 150, 122, 78, 46, '그레이 소드', 'aoe', 55, 2.05, '무적의 검과 대포로 전장을 가른다.', 'wargreymon', [{to:'omegamon_mm',reqLv:70,reqBond:60}], '워그레이몬과 메탈가루몬이 융합한 성기사.');
+
+        // 2. 파피몬 라인 (4)
+        addSp('gabumon', '파피몬', 1, 'data', 'wolf', '#38bdf8', '#facc15', 105, 55, 23, 14, 17, '쁘띠 파이어', 'single', 20, 1.55, '푸른 화염을 뿜어 공격한다.', null, [{to:'garurumon',reqLv:8,reqBond:5}], '가루몬의 모피를 뒤집어쓴 수줍은 디지몬.');
+        addSp('garurumon', '가루몬', 2, 'vaccine', 'wolf', '#e2e8f0', '#0284c7', 165, 65, 37, 22, 24, '폭스 파이어', 'single', 25, 1.7, '푸른 고열 화염을 발사한다.', 'gabumon', [{to:'weregarurumon',reqLv:18,reqBond:15}], '전설의 은빛 늑대 디지몬.');
+        addSp('weregarurumon', '워가루몬', 3, 'vaccine', 'wolf', '#cbd5e1', '#2563eb', 245, 85, 57, 33, 32, '카이저 네일', 'single', 32, 1.95, '날카로운 발톱으로 연속 베기 공격.', 'garurumon', [{to:'metalgarurumon',reqLv:32,reqBond:25}], '이족 보행으로 진화해 격투 능력을 얻었다.');
+        addSp('metalgarurumon', '메탈가루몬', 4, 'data', 'wolf', '#38bdf8', '#94a3b8', 355, 115, 84, 52, 40, '코큐토스 브레스', 'aoe', 45, 1.7, '절대영도의 냉기로 모든 적을 얼린다.', 'weregarurumon', [{to:'omegamon',reqLv:50,reqBond:40}], '전신을 메탈화하여 화력을 극대화한 궁극체.');
+
+        // 3. 파닥몬 라인 (4)
+        addSp('patamon', '파닥몬', 1, 'data', 'angel', '#fbbf24', '#fef3c7', 100, 65, 20, 14, 16, '에어 샷', 'single', 18, 1.5, '공기 포탄을 발사한다.', null, [{to:'angemon',reqLv:8,reqBond:5}], '큰 귀로 하늘을 나는 포유류형 디지몬.');
+        addSp('angemon', '엔젤몬', 2, 'vaccine', 'angel', '#f8fafc', '#38bdf8', 160, 85, 34, 23, 22, '헤븐즈 너클', 'single', 26, 1.75, '성스러운 빛의 주먹으로 악을 정화한다.', 'patamon', [{to:'holyangemon',reqLv:18,reqBond:15}], '6장의 순백 날개를 지닌 천사형 디지몬.');
+        addSp('holyangemon', '홀리엔젤몬', 3, 'vaccine', 'angel', '#e2e8f0', '#a855f7', 245, 110, 50, 36, 28, '헤븐즈 힐', 'heal', 32, 0.42, '아군 전체의 체력을 크게 회복한다.', 'angemon', [{to:'seraphimon',reqLv:32,reqBond:25}], '8장의 날개를 지닌 대천사형 디지몬.');
+        addSp('seraphimon', '세라피몬', 4, 'vaccine', 'angel', '#38bdf8', '#fde047', 360, 140, 78, 56, 35, '세븐 헤븐즈', 'aoe', 46, 1.72, '7개의 성스러운 빛 구체로 심판한다.', 'holyangemon', [], '3대 천사 중 최고위 치천사형 디지몬.');
+
+        // 4. 플롯트몬 라인 (5)
+        addSp('plotmon', '플롯트몬', 1, 'vaccine', 'wolf', '#fde68a', '#f8fafc', 102, 60, 21, 15, 16, '파피 하울링', 'single', 18, 1.5, '초고음 울음소리로 적을 공격한다.', null, [{to:'tailmon',reqLv:8,reqBond:5}], '신성한 힘을 품은 강아지형 디지몬.');
+        addSp('tailmon', '가트몬', 2, 'vaccine', 'wolf', '#f8fafc', '#fde047', 155, 75, 35, 24, 25, '고양이 펀치', 'single', 22, 1.7, '세이버레오몬의 발톱을 모방한 일격.', 'plotmon', [{to:'angewomon',reqLv:18,reqBond:15}], '홀리링을 꼬리에 찬 성수형 디지몬.');
+        addSp('angewomon', '엔젤우몬', 3, 'vaccine', 'angel', '#f8fafc', '#f472b6', 240, 115, 52, 35, 30, '홀리 애로우', 'heal', 32, 0.44, '성스러운 빛으로 아군 전체를 치유한다.', 'tailmon', [{to:'ophanimon',reqLv:32,reqBond:25},{to:'holydramon',reqLv:32,reqBond:25}], '8장의 날개를 가진 대천사형 여전사.');
+        addSp('ophanimon', '오파니몬', 4, 'vaccine', 'angel', '#2dd4bf', '#fde047', 350, 140, 76, 55, 36, '에덴즈 자벨린', 'aoe', 45, 1.68, '정화의 창으로 전장을 비춘다.', 'angewomon', [], '자애와 사랑을 관장하는 3대 천사.');
+        addSp('holydramon', '홀리드라몬', 4, 'vaccine', 'dragon', '#f472b6', '#fde047', 385, 130, 78, 58, 33, '홀리 플레임', 'aoe', 46, 1.72, '모든 악을 불태우는 신성한 화염.', 'angewomon', [], '4대룡 중 하나인 신성한 분홍빛 용.');
+
+        // 5. 텐타몬 라인 (4)
+        addSp('tentomon', '텐타몬', 1, 'vaccine', 'bug', '#ef4444', '#94a3b8', 105, 55, 22, 16, 15, '꼬마 번개', 'single', 18, 1.55, '정전기 번개를 발사한다.', null, [{to:'kabuterimon',reqLv:8,reqBond:5}], '지식욕이 풍부한 무당벌레형 디지몬.');
+        addSp('kabuterimon', '캅테리몬', 2, 'vaccine', 'bug', '#3b82f6', '#cbd5e1', 170, 70, 36, 26, 20, '메가 블래스터', 'single', 25, 1.72, '고압 전격 구체를 날린다.', 'tentomon', [{to:'atlurkabuterimon',reqLv:18,reqBond:15}], '단단한 외골격을 가진 곤충형 디지몬.');
+        addSp('atlurkabuterimon', '아트라캅테리몬', 3, 'vaccine', 'bug', '#dc2626', '#fbbf24', 265, 90, 56, 40, 24, '혼 버스터', 'single', 34, 1.98, '거대한 뿔에서 초전격 포를 쏜다.', 'kabuterimon', [{to:'herculeskabuterimon',reqLv:32,reqBond:25}], '비행 능력을 버리고 강인한 갑각을 얻었다.');
+        addSp('herculeskabuterimon', '헤라클레스캅테리몬', 4, 'vaccine', 'bug', '#eab308', '#fef08a', 375, 115, 84, 58, 32, '기가 블래스터', 'aoe', 46, 1.72, '황금빛 번개로 전장을 초토화한다.', 'atlurkabuterimon', [], '황금 갑각을 두른 곤충형 디지몬의 정점.');
+
+        // 6. 피요몬 라인 (4)
+        addSp('piyomon', '피요몬', 1, 'vaccine', 'bird', '#f472b6', '#38bdf8', 100, 55, 23, 13, 18, '매지컬 파이어', 'single', 18, 1.55, '환영의 초록 불꽃을 날린다.', null, [{to:'birdramon',reqLv:8,reqBond:5}], '활발하고 정이 많은 병아리형 디지몬.');
+        addSp('birdramon', '버드라몬', 2, 'vaccine', 'bird', '#f97316', '#fde047', 160, 70, 37, 21, 24, '메테오 윙', 'aoe', 28, 1.35, '불타는 깃털을 유성처럼 쏟아낸다.', 'piyomon', [{to:'garudamon',reqLv:18,reqBond:15}], '불꽃을 휘감은 거대 조류형 디지몬.');
+        addSp('garudamon', '가루다몬', 3, 'vaccine', 'bird', '#ea580c', '#fef08a', 245, 90, 58, 33, 31, '섀도 윙', 'single', 32, 1.95, '초고속 진공 칼날을 날린다.', 'birdramon', [{to:'hououmon',reqLv:32,reqBond:25}], '정의와 자유를 사랑하는 대지의 수호신.');
+        addSp('hououmon', '피닉스몬', 4, 'vaccine', 'bird', '#facc15', '#f97316', 355, 130, 82, 50, 39, '스타라이트 익스플로전', 'aoe', 46, 1.74, '황금빛 깃털이 폭발하며 성스러운 빛을 뿜는다.', 'garudamon', [], '4장의 황금 날개를 지닌 불사조형 궁극체.');
+
+        // 7. 팔몬 라인 (4)
+        addSp('palmon', '팔몬', 1, 'data', 'plant', '#22c55e', '#f472b6', 106, 58, 21, 15, 15, '포이즌 아이비', 'single', 18, 1.55, '독가시 덩굴로 적을 휘감는다.', null, [{to:'togemon',reqLv:8,reqBond:5}], '머리에 열대 꽃을 피운 식물형 디지몬.');
+        addSp('togemon', '니드몬', 2, 'data', 'plant', '#16a34a', '#ef4444', 175, 65, 36, 25, 18, '가시 바늘 펀치', 'aoe', 28, 1.35, '사방으로 날카로운 선인장 가시를 발사한다.', 'palmon', [{to:'lilimon',reqLv:18,reqBond:15}], '권투 글러브를 낀 선인장형 디지몬.');
+        addSp('lilimon', '릴리몬', 3, 'data', 'plant', '#ec4899', '#4ade80', 235, 110, 54, 34, 30, '플라워 캐논', 'heal', 32, 0.42, '꽃잎의 에너지로 아군 전체를 회복한다.', 'togemon', [{to:'rosemon',reqLv:32,reqBond:25}], '아름다운 꽃봉오리에서 태어난 요정형 디지몬.');
+        addSp('rosemon', '로제몬', 4, 'data', 'plant', '#e11d48', '#fbbf24', 345, 125, 83, 49, 38, '쏜 휩', 'aoe', 45, 1.72, '전격이 흐르는 장미 채찍으로 전장을 휩쓴다.', 'lilimon', [], '꽃의 여왕이라 불리는 우아한 궁극체.');
+
+        // 8. 고마몬 라인 (4)
+        addSp('gomamon', '쉬라몬', 1, 'vaccine', 'sea', '#f8fafc', '#a855f7', 112, 52, 22, 16, 15, '물고기 행진', 'single', 18, 1.55, '물고기 떼를 불러 공격한다.', null, [{to:'ikkakumon',reqLv:8,reqBond:5}], '장난기 넘치는 바다표범형 디지몬.');
+        addSp('ikkakumon', '원뿔몬', 2, 'vaccine', 'sea', '#e2e8f0', '#38bdf8', 185, 65, 36, 27, 17, '하푼 발칸', 'single', 25, 1.72, '뿔을 미사일처럼 발사한다.', 'gomamon', [{to:'zudomon',reqLv:18,reqBond:15}], '극한의 바다를 헤엄치는 해수형 디지몬.');
+        addSp('zudomon', '쥬드몬', 3, 'vaccine', 'sea', '#0284c7', '#fbbf24', 275, 85, 57, 42, 22, '토르 해머', 'single', 34, 1.98, '번개를 두른 크롬디지조이드 해머로 내리친다.', 'ikkakumon', [{to:'vikemon',reqLv:32,reqBond:25}], '강력한 번개 망치를 휘두르는 전사.');
+        addSp('vikemon', '바이킹몬', 4, 'free', 'sea', '#cbd5e1', '#38bdf8', 400, 110, 82, 62, 29, '아크틱 블리자드', 'aoe', 46, 1.7, '절대영도의 눈보라와 철퇴로 적을 분쇄한다.', 'zudomon', [], '극지방을 다스리는 불굴의 수인형 궁극체.');
+
+        // 9. 브이몬 라인 (8)
+        addSp('veemon', '브이몬', 1, 'free', 'dino', '#2563eb', '#f8fafc', 108, 55, 25, 14, 18, '브이몬 헤드', 'single', 18, 1.58, '강력한 박치기로 적을 날려버린다.', null, [{to:'exveemon',reqLv:8,reqBond:5},{to:'fladramon',reqLv:8,reqBond:10}], '고대종의 잠재력을 지닌 용형 디지몬.');
+        addSp('exveemon', '엑스브이몬', 2, 'free', 'dragon', '#1d4ed8', '#f8fafc', 170, 70, 39, 23, 24, '엑스 레이저', 'single', 25, 1.75, '가슴의 X자 문양에서 광선을 발사한다.', 'veemon', [{to:'paildramon',reqLv:18,reqBond:15}], '순수 진화한 고대 환룡형 디지몬.');
+        addSp('fladramon', '화염드라몬', 2, 'free', 'dragon', '#dc2626', '#f59e0b', 165, 70, 41, 22, 25, '파이어 로켓', 'single', 25, 1.78, '불꽃을 두르고 돌진한다.', 'veemon', [{to:'magnamon',reqLv:22,reqBond:20}], '용기의 캡슐로 아머 진화한 화염의 전사.');
+        addSp('paildramon', '파일드라몬', 3, 'free', 'dragon', '#1e40af', '#22c55e', 260, 90, 60, 36, 30, '데스페라도 블래스터', 'aoe', 35, 1.52, '양 허리의 생체포로 난사한다.', 'exveemon', [{to:'imperialdramon_dm',reqLv:32,reqBond:25}], '용과 곤충의 힘이 융합된 조그레스 완전체.');
+        addSp('magnamon', '매그너몬', 4, 'free', 'knight', '#eab308', '#3b82f6', 370, 115, 82, 64, 34, '익스트림 지하드', 'aoe', 46, 1.72, '기적의 황금 에너지를 폭발시킨다.', 'fladramon', [], '기적의 캡슐로 탄생한 로얄 나이츠.');
+        addSp('imperialdramon_dm', '황제드라몬 DM', 4, 'free', 'dragon', '#1e3a8a', '#ef4444', 385, 120, 85, 56, 35, '메가 데스', 'aoe', 45, 1.72, '암흑 물질을 발사해 주변을 소멸시킨다.', 'paildramon', [{to:'imperialdramon_fm',reqLv:44,reqBond:35}], '고대 디지털 월드에 군림한 거대 황제룡.');
+        addSp('imperialdramon_fm', '황제드라몬 FM', 4, 'free', 'knight', '#1d4ed8', '#f8fafc', 410, 125, 92, 60, 38, '포지트론 레이저', 'single', 46, 2.2, '초고출력 양전자포로 적을 관통한다.', 'imperialdramon_dm', [{to:'imperialdramon_pm',reqLv:58,reqBond:45}], '전투 능력을 극한으로 끌어올린 파이터 모드.');
+        addSp('imperialdramon_pm', '황제드라몬 PM', 5, 'vaccine', 'knight', '#f8fafc', '#facc15', 535, 155, 124, 80, 48, '오메가 블레이드', 'aoe', 56, 2.1, '오메가 검으로 악의 데이터를 초기화한다.', 'imperialdramon_fm', [], '로얄 나이츠의 시조가 된 백은의 성기사.');
+
+        // 10. 길몬 라인 (5)
+        addSp('guilmon', '길몬', 1, 'virus', 'dino', '#dc2626', '#fbbf24', 112, 50, 26, 14, 16, '파이어 볼', 'single', 20, 1.6, '강력한 화염탄을 발사한다.', null, [{to:'growlmon',reqLv:8,reqBond:5}], '디지털 해저드 마크를 지닌 붉은 공룡.');
+        addSp('growlmon', '그라우몬', 2, 'virus', 'dino', '#b91c1c', '#f8fafc', 180, 65, 40, 24, 20, '이그조스트 플레임', 'single', 25, 1.75, '파괴적인 화염 숨결을 뿜는다.', 'guilmon', [{to:'megalogrowlmon',reqLv:18,reqBond:15}], '야성적인 투지를 지닌 심홍의 마룡.');
+        addSp('megalogrowlmon', '메가로그라우몬', 3, 'virus', 'dino', '#991b1b', '#cbd5e1', 270, 85, 62, 37, 25, '아토믹 블래스터', 'aoe', 36, 1.55, '가슴 포구에서 원자 광선을 발사한다.', 'growlmon', [{to:'dukemon',reqLv:32,reqBond:25}], '크롬디지조이드 장갑을 장착한 대마룡.');
+        addSp('dukemon', '듀크몬', 4, 'virus', 'knight', '#f8fafc', '#dc2626', 380, 120, 88, 58, 36, '로얄 세이버', 'single', 45, 2.15, '성창 그람으로 강력한 일격을 가한다.', 'megalogrowlmon', [{to:'dukemon_cm',reqLv:52,reqBond:40}], '바이러스종이면서 수호자가 된 로얄 나이츠.');
+        addSp('dukemon_cm', '듀크몬 크림슨모드', 5, 'vaccine', 'knight', '#ef4444', '#f8fafc', 525, 155, 126, 78, 47, '쿠오 바디스', 'aoe', 56, 2.1, '빛의 창과 검으로 적을 이차원으로 추방한다.', 'dukemon', [], '진홍빛 갑옷과 10장의 빛의 날개를 펼친 초궁극체.');
+
+        // 11. 레나몬 라인 (4)
+        addSp('renamon', '레나몬', 1, 'data', 'fox', '#facc15', '#f8fafc', 100, 62, 24, 13, 20, '다이아몬드 스톰', 'single', 18, 1.55, '날카로운 나뭇잎 폭풍을 날린다.', null, [{to:'kyubimon',reqLv:8,reqBond:5}], '민첩하고 냉철한 여우형 디지몬.');
+        addSp('kyubimon', '구미호몬', 2, 'data', 'fox', '#fbbf24', '#38bdf8', 160, 80, 38, 22, 26, '여우불', 'aoe', 28, 1.38, '푸른 도깨비불로 적 전체를 태운다.', 'renamon', [{to:'taomon',reqLv:18,reqBond:15}], '9개의 꼬리에 푸른 불꽃을 두른 요수형.');
+        addSp('taomon', '도사몬', 3, 'data', 'fox', '#fef08a', '#ef4444', 240, 105, 56, 35, 31, '범필섬', 'aoe', 34, 1.5, '거대한 붓으로 부적을 그려 폭발시킨다.', 'kyubimon', [{to:'sakuyamon',reqLv:32,reqBond:25}], '음양술에 통달한 신비의 도사.');
+        addSp('sakuyamon', '샤크라몬', 4, 'data', 'fox', '#facc15', '#a855f7', 350, 135, 82, 52, 40, '금강계 만다라', 'aoe', 46, 1.72, '신의 의지를 대행하는 결계로 정화한다.', 'taomon', [], '신녀의 모습을 한 황금빛 궁극체.');
+
+        // 12. 테리어몬 라인 (4)
+        addSp('terriermon', '테리어몬', 1, 'vaccine', 'rabbit', '#f8fafc', '#22c55e', 104, 56, 23, 14, 18, '블레이징 파이어', 'single', 18, 1.55, '초고열 에너지탄을 쏜다.', null, [{to:'gargomon',reqLv:8,reqBond:5}], '모만타이를 외치는 쾌활한 수형 디지몬.');
+        addSp('gargomon', '가고몬', 2, 'vaccine', 'rabbit', '#4ade80', '#1d4ed8', 170, 68, 38, 24, 22, '개틀링 암', 'aoe', 28, 1.38, '양팔의 개틀링 기관포를 난사한다.', 'terriermon', [{to:'rapidmon',reqLv:18,reqBond:15}], '강력한 화력을 지닌 사냥꾼형 디지몬.');
+        addSp('rapidmon', '래피드몬', 3, 'vaccine', 'rabbit', '#22c55e', '#f8fafc', 250, 92, 59, 36, 33, '골든 트라이앵글', 'single', 34, 2.0, '빛의 속도로 접근해 삼각 광선을 발사한다.', 'gargomon', [{to:'saintgargomon',reqLv:32,reqBond:25}], '광속의 기동력을 자랑하는 사이보그형.');
+        addSp('saintgargomon', '세인트가고몬', 4, 'vaccine', 'machine', '#16a34a', '#94a3b8', 395, 115, 86, 62, 28, '버스트 샷', 'aoe', 48, 1.78, '전신의 모든 화기를 일제 사격한다.', 'rapidmon', [], '거대한 병기 갑옷을 두른 최강 화력의 궁극체.');
+
+        // 13. 피코데블몬 라인 (6)
+        addSp('picodevimon', '피코데블몬', 1, 'virus', 'demon', '#312e81', '#ef4444', 98, 60, 24, 13, 19, '피코 다트', 'single', 18, 1.58, '독이 든 주사기를 던진다.', null, [{to:'devimon',reqLv:8,reqBond:5}], '장난을 좋아하는 소악마형 디지몬.');
+        addSp('devimon', '데블몬', 2, 'virus', 'demon', '#1e1b4b', '#dc2626', 165, 75, 40, 22, 23, '데스 클로', 'single', 25, 1.76, '어둠의 손톱으로 적의 심장을 꿰뚫는다.', 'picodevimon', [{to:'vamdemon',reqLv:18,reqBond:15},{to:'ladydevimon',reqLv:18,reqBond:15}], '타락한 천사형 디지몬의 대표격.');
+        addSp('vamdemon', '묘티스몬', 3, 'virus', 'demon', '#4c1d95', '#e11d48', 255, 100, 60, 35, 29, '나이트 레이드', 'aoe', 35, 1.54, '수많은 박쥐 떼를 소환해 적을 덮친다.', 'devimon', [{to:'venomvamdemon',reqLv:32,reqBond:25},{to:'belialvamdemon',reqLv:34,reqBond:25}], '어둠의 술법으로 부활한 언데드 귀족.');
+        addSp('ladydevimon', '레이디데블몬', 3, 'virus', 'demon', '#1f2937', '#a855f7', 240, 100, 62, 32, 32, '다크니스 웨이브', 'aoe', 35, 1.54, '어둠의 박쥐 파동으로 적을 잠식한다.', 'devimon', [{to:'lilithmon',reqLv:34,reqBond:25}], '강렬한 암흑 에너지를 품은 타천사형.');
+        addSp('venomvamdemon', '베놈묘티스몬', 4, 'virus', 'demon', '#7f1d1d', '#f59e0b', 395, 115, 88, 54, 30, '베놈 인퓨즈', 'aoe', 46, 1.74, '파괴적인 독성 광선을 방출한다.', 'vamdemon', [], '이성을 잃고 파괴 본능만 남은 거대 마수.');
+        addSp('belialvamdemon', '마왕몬(베리얼)', 4, 'virus', 'demon', '#581c87', '#ef4444', 380, 130, 90, 56, 35, '판데모니움 플레임', 'aoe', 48, 1.78, '지옥의 초고열 화염으로 모든 것을 태운다.', 'vamdemon', [], '지성과 잔혹함을 모두 갖춘 묘티스몬의 최종 형태.');
+
+        // 14. 임프몬 라인 (5)
+        addSp('impmon', '임프몬', 1, 'virus', 'demon', '#6d28d9', '#f43f5e', 100, 62, 25, 13, 19, '나이트 오브 파이어', 'single', 18, 1.6, '화염과 냉기의 마법탄을 날린다.', null, [{to:'wizardmon',reqLv:8,reqBond:5}], '짓궂은 장난을 좋아하는 소악마형.');
+        addSp('wizardmon', '위자몬', 2, 'data', 'demon', '#1e40af', '#fbbf24', 158, 90, 38, 22, 24, '썬더 클라우드', 'aoe', 28, 1.38, '번개 구름을 불러 전격을 내린다.', 'impmon', [{to:'baalmon',reqLv:18,reqBond:15}], '위첼니에서 건너온 마인형 디지몬.');
+        addSp('baalmon', '바알몬', 3, 'free', 'demon', '#334155', '#f59e0b', 250, 100, 61, 35, 31, '길티시', 'single', 34, 2.0, '부적과 마탄으로 적을 심판한다.', 'wizardmon', [{to:'beelzemon',reqLv:32,reqBond:25}], '수많은 지식을 탐구하는 고독한 마인.');
+        addSp('beelzemon', '베르제브몬', 4, 'virus', 'demon', '#18181b', '#a855f7', 365, 125, 92, 50, 41, '더블 임팩트', 'single', 44, 2.18, '쌍권총 베렌헤나로 치명적인 연사를 가한다.', 'baalmon', [{to:'beelzemon_bm',reqLv:52,reqBond:40}], '7대 마왕 중 폭식을 관장하는 고독한 건맨.');
+        addSp('beelzemon_bm', '베르제브몬 블래스트모드', 5, 'virus', 'demon', '#0f172a', '#22c55e', 515, 155, 128, 72, 50, '카오스 플레어', 'aoe', 56, 2.12, '블래스터로 마법진을 그려 초파괴 광선을 쏜다.', 'beelzemon', [], '칠흑의 날개와 블래스터를 각성한 초궁극체.');
+
+        // 15. 도루몬 라인 (5)
+        addSp('dorumon', '도루몬', 1, 'data', 'dragon', '#7c3aed', '#f8fafc', 110, 56, 25, 15, 17, '메탈 캐논', 'single', 18, 1.58, '입에서 철구를 발사한다.', null, [{to:'dorugamon',reqLv:8,reqBond:5}], '이마에 구식 인터페이스를 지닌 프로토타입.');
+        addSp('dorugamon', '도루가몬', 2, 'data', 'dragon', '#6d28d9', '#94a3b8', 178, 70, 40, 26, 22, '파워 메탈', 'single', 25, 1.75, '거대한 철구를 고속 발사한다.', 'dorumon', [{to:'dorugreymon',reqLv:18,reqBond:15}], '용과 짐승의 본능이 깨어난 수룡형.');
+        addSp('dorugreymon', '도루그레몬', 3, 'data', 'dragon', '#991b1b', '#f8fafc', 270, 90, 62, 39, 27, '메탈 메테오', 'aoe', 35, 1.54, '거대한 철구 유성을 쏟아낸다.', 'dorugamon', [{to:'alphamon',reqLv:32,reqBond:25}], '최강의 파괴력을 숨긴 붉은 마룡.');
+        addSp('alphamon', '알파몬', 4, 'vaccine', 'knight', '#18181b', '#facc15', 390, 130, 90, 62, 39, '디지털라이즈 오브 소울', 'aoe', 48, 1.78, '이차원의 마법진에서 전설의 괴수를 소환한다.', 'dorugreymon', [{to:'alphamon_ouryuken',reqLv:54,reqBond:40}], '공백의 자리에 앉는 로얄 나이츠의 억지력.');
+        addSp('alphamon_ouryuken', '알파몬 왕룡검', 5, 'vaccine', 'knight', '#0f172a', '#fde047', 540, 160, 128, 82, 49, '궁극전인 왕룡검', 'aoe', 58, 2.15, '왕룡몬이 변한 궁극의 검으로 시공간을 베어낸다.', 'alphamon', [], '로얄 나이츠 최강 중 하나로 꼽히는 초궁극체.');
+
+        // 16. 다크 마스터즈 & 아포카리몬 (5)
+        addSp('metalseadramon', '메탈시드라몬', 4, 'data', 'sea', '#eab308', '#38bdf8', 365, 115, 85, 55, 36, '얼티밋 스트림', 'aoe', 46, 1.72, '코끝의 포구에서 초고출력 에너지포를 발사한다.', 'zudomon', [{to:'apocalymon',reqLv:55,reqBond:40}], '심해를 지배하는 다크 마스터즈.');
+        addSp('pinocchimon', '피노키몬', 4, 'virus', 'puppet', '#b45309', '#ef4444', 350, 120, 84, 52, 38, '블릿 해머', 'single', 44, 2.12, '폭발하는 망치로 적을 강타한다.', 'togemon', [{to:'apocalymon',reqLv:55,reqBond:40}], '숲을 지배하는 잔혹한 퍼펫형 다크 마스터즈.');
+        addSp('mugendramon', '파워드라몬', 4, 'virus', 'machine', '#64748b', '#ef4444', 410, 110, 90, 64, 28, '무한 캐논', 'aoe', 48, 1.78, '등의 쌍포에서 초노급 에너지파를 발사한다.', 'metalgreymon', [{to:'millenniummon',reqLv:46,reqBond:35}], '최강 사이보그 부품을 결합한 기계룡.');
+        addSp('piemon', '피에몬', 4, 'virus', 'demon', '#1e1b4b', '#f43f5e', 360, 130, 90, 52, 41, '트럼프 소드', 'aoe', 46, 1.76, '공간을 넘어 날아오는 4자루의 마검.', 'vamdemon', [{to:'apocalymon',reqLv:55,reqBond:40}], '다크 마스터즈의 수장인 마인형 궁극체.');
+        addSp('apocalymon', '아포카리몬', 5, 'free', 'demon', '#312e81', '#ef4444', 550, 165, 126, 80, 44, '그랑 데스 빅뱅', 'aoe', 58, 2.15, '진화에서 도태된 원념이 폭발해 모든 것을 삼킨다.', 'piemon', [], '디지털 월드의 종말을 부르는 어둠의 집합체.');
+
+        // 17. NEW 학몬 라인 (5)
+        addSp('hackmon', '학몬', 1, 'data', 'dragon', '#f8fafc', '#ef4444', 108, 56, 26, 15, 18, '베이비 플레임', 'single', 18, 1.58, '뜨거운 불꽃과 날카로운 발톱으로 공격.', null, [{to:'baohackmon',reqLv:8,reqBond:5}], '로얄 나이츠를 목표로 수련하는 소룡형 디지몬.');
+        addSp('baohackmon', '바오학몬', 2, 'data', 'dragon', '#e2e8f0', '#dc2626', 175, 72, 41, 25, 24, '피프 크로스', 'single', 25, 1.76, '날카로운 발톱으로 5연속 참격을 가한다.', 'hackmon', [{to:'saviorhackmon',reqLv:18,reqBond:15}], '수련을 거듭해 검날을 얻은 성숙기.');
+        addSp('saviorhackmon', '세이비어학몬', 3, 'data', 'dragon', '#cbd5e1', '#b91c1c', 265, 92, 63, 37, 31, '트라이던트 세이버', 'aoe', 35, 1.55, '삼중 검날로 전장을 휩쓴다.', 'baohackmon', [{to:'jesmon',reqLv:34,reqBond:25}], '수많은 전장을 누비며 각성한 완전체.');
+        addSp('jesmon', '제스몬', 4, 'data', 'knight', '#f8fafc', '#ef4444', 385, 125, 92, 58, 41, '철권성배', 'single', 46, 2.2, '아토·르네·포르의 힘으로 절대 방어와 일격을 가한다.', 'saviorhackmon', [{to:'jesmon_gx',reqLv:56,reqBond:45}], '13번째 로얄 나이츠로 각성한 성기사.');
+        addSp('jesmon_gx', '제스몬 GX', 5, 'data', 'knight', '#f8fafc', '#facc15', 545, 160, 130, 82, 50, '나이츠 인트루더', 'aoe', 58, 2.18, '모든 로얄 나이츠의 의지를 담은 최강의 일격.', 'jesmon', [], '간쿠몬의 힘을 계승해 한계를 돌파한 초궁극체.');
+
+        // 18. NEW 루체몬 라인 (3)
+        addSp('lucemon', '루체몬', 1, 'vaccine', 'angel', '#fef08a', '#38bdf8', 130, 80, 32, 20, 22, '그랜드 크로스', 'aoe', 26, 1.5, '10개의 초열 구체로 십자가를 그려 폭발시킨다.', null, [{to:'lucemon_fm',reqLv:20,reqBond:20}], '성장기임에도 완전체급 힘을 지닌 전설의 천사.');
+        addSp('lucemon_fm', '루체몬 폴다운 모드', 3, 'virus', 'demon', '#4c1d95', '#facc15', 310, 125, 76, 48, 36, '데드 오어 얼라이브', 'aoe', 42, 1.7, '빛과 어둠의 구체로 적을 가두고 소멸시킨다.', 'lucemon', [{to:'lucemon_sm',reqLv:48,reqBond:40}], '빛과 어둠의 날개를 동시에 지닌 7대 마왕의 수장.');
+        addSp('lucemon_sm', '루체몬 사탄 모드', 5, 'virus', 'dragon', '#3b0764', '#ef4444', 560, 170, 132, 84, 46, '퍼거토리얼 플레임', 'aoe', 58, 2.18, '7대 죄악의 화염으로 세계를 파괴한다.', 'lucemon_fm', [], '묵시록의 붉은 용으로 강림한 궁극의 마왕.');
+
+        // 19. NEW 블랙 아구몬 라인 (5)
+        addSp('blackagumon', '블랙아구몬', 1, 'virus', 'dino', '#1e293b', '#f97316', 112, 50, 26, 14, 15, '블랙 플레임', 'single', 20, 1.58, '검붉은 화염탄을 발사한다.', null, [{to:'blackgreymon',reqLv:8,reqBond:5}], '야성적인 투쟁 본능이 깨어난 바이러스종 아구몬.');
+        addSp('blackgreymon', '블랙그레이몬', 2, 'virus', 'dino', '#0f172a', '#38bdf8', 178, 65, 40, 24, 19, '메가 플레임(흑)', 'single', 25, 1.74, '칠흑의 초고열 화염을 뿜는다.', 'blackagumon', [{to:'metalgreymon_b',reqLv:18,reqBond:15}], '푸른빛이 도는 검은 비늘의 그레이몬.');
+        addSp('metalgreymon_b', '메탈그레이몬(청)', 3, 'virus', 'dino', '#1e3a8a', '#94a3b8', 268, 85, 61, 36, 25, '기가 디스트로이어(청)', 'aoe', 35, 1.54, '파괴적인 푸른 미사일을 발사한다.', 'blackgreymon', [{to:'blackwargreymon',reqLv:32,reqBond:25}], '힘을 추구해 바이러스종으로 개조된 완전체.');
+        addSp('blackwargreymon', '블랙워그레이몬', 4, 'virus', 'knight', '#0f172a', '#facc15', 380, 115, 90, 56, 35, '다크 가이아 포스', 'aoe', 46, 1.76, '어둠의 에너지를 모아 초거대 암흑구를 투척한다.', 'metalgreymon_b', [{to:'omegamon_zwart',reqLv:52,reqBond:40}], '칠흑의 용전사. 진정한 강자를 찾아 방랑한다.');
+        addSp('omegamon_zwart', '오메가몬 즈워트', 5, 'virus', 'knight', '#0f172a', '#38bdf8', 535, 155, 126, 82, 46, '가루루 캐논(흑)', 'aoe', 56, 2.12, '블랙 디지트론으로 강화된 칠흑의 성기사.', 'blackwargreymon', [], '검은 분비물이 섞여 파워가 폭증한 오메가몬.');
+
+        // 20. NEW 블랙 파피몬 라인 (5)
+        addSp('blackgabumon', '블랙파피몬', 1, 'virus', 'wolf', '#1e293b', '#38bdf8', 105, 55, 25, 14, 18, '쁘띠 파이어(흑)', 'single', 20, 1.58, '검푸른 불꽃을 발사한다.', null, [{to:'blackgarurumon',reqLv:8,reqBond:5}], '칠흑의 모피를 뒤집어쓴 바이러스종 파피몬.');
+        addSp('blackgarurumon', '블랙가루몬', 2, 'virus', 'wolf', '#0f172a', '#0ea5e9', 168, 66, 39, 22, 25, '폭스 파이어(흑)', 'single', 25, 1.74, '어둠의 푸른 화염을 뿜는다.', 'blackgabumon', [{to:'weregarurumon_b',reqLv:18,reqBond:15}], '밤의 어둠에 녹아드는 검은 늑대.');
+        addSp('weregarurumon_b', '워가루몬(흑)', 3, 'virus', 'wolf', '#1e293b', '#6366f1', 248, 86, 60, 33, 33, '카이저 네일(흑)', 'single', 32, 1.98, '그림자 속도로 적을 베어낸다.', 'blackgarurumon', [{to:'metalgarurumon_b',reqLv:32,reqBond:25}], '냉혹한 사냥꾼으로 진화한 흑색 워가루몬.');
+        addSp('metalgarurumon_b', '메탈가루몬(흑)', 4, 'virus', 'wolf', '#0f172a', '#a855f7', 360, 118, 88, 52, 41, '코큐토스 브레스(흑)', 'aoe', 46, 1.74, '칠흑의 냉기로 전장을 동결시킨다.', 'weregarurumon_b', [{to:'omegamon_zwart_d',reqLv:52,reqBond:40}], '어둠의 화력을 탑재한 흑색 메탈가루몬.');
+        addSp('omegamon_zwart_d', '오메가몬 즈워트 D', 5, 'virus', 'knight', '#18181b', '#ef4444', 525, 155, 130, 74, 49, '디피트 슬래시', 'aoe', 56, 2.15, '폭주한 광전사의 검과 포로 모든 것을 파괴한다.', 'metalgarurumon_b', [], '바이러스에 침식되어 광기에 빠진 즈워트.');
+
+        // 21. NEW 웜몬 라인 (5)
+        addSp('wormmon', '웜몬', 1, 'free', 'bug', '#16a34a', '#a3e635', 102, 56, 22, 15, 16, '네바네바 네트', 'single', 18, 1.55, '끈적한 실로 적을 묶어 공격한다.', null, [{to:'stingmon',reqLv:8,reqBond:5}], '친절함의 문장을 계승하는 유충형 디지몬.');
+        addSp('stingmon', '스팅몬', 2, 'free', 'bug', '#15803d', '#facc15', 168, 70, 40, 23, 26, '스파이킹 피니시', 'single', 25, 1.78, '팔의 침으로 급소를 정확히 꿰뚫는다.', 'wormmon', [{to:'jewelbeemon',reqLv:18,reqBond:15},{to:'paildramon',reqLv:18,reqBond:15}], '냉철한 암살자 같은 곤충형 전사.');
+        addSp('jewelbeemon', '쥬엘비몬', 3, 'vaccine', 'bug', '#10b981', '#38bdf8', 252, 92, 60, 36, 33, '스파이크 버스터', 'single', 34, 2.0, '보석 같은 창으로 초고속 연격을 날린다.', 'stingmon', [{to:'grankuwagamon',reqLv:32,reqBond:25}], '빛나는 외골격을 지닌 곤충형 기사.');
+        addSp('grankuwagamon', '그랑쿠와가몬', 4, 'virus', 'bug', '#1e1b4b', '#22c55e', 375, 115, 89, 56, 36, '디멘션 시저', 'single', 45, 2.16, '공간마저 베어내는 거대한 집게 일격.', 'jewelbeemon', [{to:'grandiskuwagamon',reqLv:52,reqBond:40}], '깊은 숲의 어둠을 지배하는 궁극의 곤충.');
+        addSp('grandiskuwagamon', '그랜드리스쿠와가몬', 5, 'virus', 'bug', '#0f172a', '#a855f7', 525, 150, 128, 78, 46, '그랑 킬러', 'aoe', 56, 2.12, '공간을 찢는 칠흑의 집게로 전장을 초토화한다.', 'grankuwagamon', [], 'X항체의 힘으로 진화한 칠흑의 암살자.');
+
+        // 22. NEW 7대 마왕 & 최종 보스 라인 (8)
+        addSp('lilithmon', '리리스몬', 4, 'virus', 'demon', '#581c87', '#f472b6', 355, 138, 88, 52, 40, '팬텀 페인', 'aoe', 46, 1.76, '어둠의 숨결로 적의 데이터를 부식시킨다.', 'ladydevimon', [], '7대 마왕 중 색욕을 관장하는 어둠의 여신.');
+        addSp('barbamon', '바르바몬', 4, 'virus', 'demon', '#451a03', '#f59e0b', 370, 140, 89, 55, 34, '판데모니움 로스트', 'aoe', 48, 1.78, '다크 에어리어의 모든 사악한 에너지를 폭발시킨다.', 'vamdemon', [], '7대 마왕 중 탐욕을 관장하는 마왕.');
+        addSp('leviamon', '리바이어몬', 4, 'virus', 'sea', '#991b1b', '#facc15', 420, 120, 92, 62, 30, '로스트룸', 'aoe', 48, 1.78, '디지털 월드마저 삼킬 거대한 턱으로 물어뜯는다.', 'metalseadramon', [], '7대 마왕 중 질투를 관장하는 거대 마수.');
+        addSp('belphemon_sm', '벨페몬 슬립모드', 4, 'virus', 'demon', '#312e81', '#a855f7', 405, 130, 82, 65, 28, '이터널 나이트메어', 'aoe', 46, 1.7, '영원한 악몽의 사슬로 적을 속박한다.', 'devimon', [{to:'belphemon_rm',reqLv:52,reqBond:40}], '7대 마왕 중 나태를 관장하는 잠든 마왕.');
+        addSp('belphemon_rm', '벨페몬 레이지모드', 5, 'virus', 'demon', '#450a0a', '#f97316', 540, 155, 132, 76, 45, '기프트 오브 다크니스', 'aoe', 58, 2.16, '지옥의 화염을 두른 손톱으로 모든 것을 찢어발긴다.', 'belphemon_sm', [], '천 년의 잠에서 깨어나 분노가 폭발한 초궁극체.');
+        addSp('millenniummon', '밀레니엄몬', 4, 'virus', 'machine', '#3b0764', '#22c55e', 415, 130, 92, 62, 34, '타임 언리미티드', 'aoe', 48, 1.78, '시공간을 압축해 적을 영원히 가둔다.', 'mugendramon', [{to:'moonmillenniummon',reqLv:48,reqBond:35}], '파워드라몬과 키메라몬이 융합한 시공의 마왕.');
+        addSp('moonmillenniummon', '문밀레니엄몬', 4, 'virus', 'demon', '#1e1b4b', '#38bdf8', 430, 145, 96, 64, 38, '디멘션 디스트로이어', 'aoe', 50, 1.82, '정신 세계의 어둠으로 차원을 붕괴시킨다.', 'millenniummon', [{to:'zeedmillenniummon',reqLv:62,reqBond:50}], '밀레니엄몬의 사념이 구현된 정신체.');
+        addSp('zeedmillenniummon', '지드밀레니엄몬', 5, 'virus', 'dragon', '#09090b', '#a855f7', 575, 175, 136, 86, 48, '타임 디스트로이어', 'aoe', 60, 2.22, '모든 시공과 세계를 허무로 되돌리는 궁극의 파괴.', 'moonmillenniummon', [], '시공을 자유롭게 넘나드는 최흉의 사신(邪神).');
+        addSp('omegamon_mm', '오메가몬 머시풀 모드', 5, 'vaccine', 'angel', '#f8fafc', '#38bdf8', 565, 175, 134, 86, 52, '구레이 도(刀)', 'aoe', 60, 2.22, '자비의 푸른 눈물과 백은의 날개로 구원의 일격을 내린다.', 'omegamon', [], '선택받은 아이들의 모든 마음이 모여 강림한 자비의 성기사.');
+
+        function getSpecies(id) {
+            return SPECIES_DB[id] || SPECIES_DB.agumon;
+        }
+
+        const ALL_SPECIES_IDS = Object.keys(SPECIES_DB);
+        const ROOKIE_IDS = ALL_SPECIES_IDS.filter(id => SPECIES_DB[id].stage === 1);
+        const RARE_EGG_IDS = ALL_SPECIES_IDS.filter(id => SPECIES_DB[id].stage === 2);
+        const LEGEND_EGG_IDS = ALL_SPECIES_IDS.filter(id => SPECIES_DB[id].stage === 3 || SPECIES_DB[id].stage === 4);
+
+        /* ==========================================================================
+           2. 7개 챕터, 28개 스테이지 (Lv.1 ~ Lv.95)
+           ========================================================================== */
+        const WORLDS = [
+            {
+                id: 'w1', name: 'Ch.1 파일 섬',
+                stages: [
+                    { id: '1-1', name: '시작의 마을', lv: 1, enemies: ['agumon', 'patamon'], bit: 95, exp: 48, core: 0, fcBit: 160, fcCore: 1 },
+                    { id: '1-2', name: '안개 숲', lv: 4, enemies: ['gabumon', 'tentomon', 'piyomon'], bit: 135, exp: 75, core: 0, fcBit: 220, fcCore: 1 },
+                    { id: '1-3', name: '무한산 기슭', lv: 7, enemies: ['palmon', 'gomamon', 'wormmon'], bit: 185, exp: 105, core: 0, fcBit: 280, fcCore: 1 },
+                    { id: '1-4', name: '무한산 정상 [BOSS]', lv: 10, boss: true, enemies: ['picodevimon', 'devimon', 'picodevimon'], bit: 310, exp: 190, core: 1, fcBit: 480, fcCore: 2 }
+                ]
+            },
+            {
+                id: 'w2', name: 'Ch.2 서버 대륙',
+                stages: [
+                    { id: '2-1', name: '사막 오아시스', lv: 12, enemies: ['greymon', 'tyranomon', 'birdramon'], bit: 270, exp: 170, core: 0, fcBit: 380, fcCore: 1 },
+                    { id: '2-2', name: '수정 동굴', lv: 15, enemies: ['garurumon', 'kabuterimon', 'ikkakumon'], bit: 330, exp: 220, core: 0, fcBit: 460, fcCore: 1 },
+                    { id: '2-3', name: '안개의 성', lv: 18, enemies: ['togemon', 'tailmon', 'wizardmon'], bit: 400, exp: 275, core: 0, fcBit: 540, fcCore: 2 },
+                    { id: '2-4', name: '피의 옥좌 [BOSS]', lv: 22, boss: true, enemies: ['devimon', 'vamdemon', 'ladydevimon'], bit: 600, exp: 420, core: 1, fcBit: 820, fcCore: 3 }
+                ]
+            },
+            {
+                id: 'w3', name: 'Ch.3 스파이럴 마운틴',
+                stages: [
+                    { id: '3-1', name: '심해의 영역 [BOSS]', lv: 25, boss: true, enemies: ['zudomon', 'metalseadramon', 'atlurkabuterimon'], bit: 560, exp: 420, core: 1, fcBit: 780, fcCore: 2 },
+                    { id: '3-2', name: '인형의 숲 [BOSS]', lv: 28, boss: true, enemies: ['lilimon', 'pinocchimon', 'garudamon'], bit: 640, exp: 510, core: 1, fcBit: 880, fcCore: 2 },
+                    { id: '3-3', name: '강철 도시 [BOSS]', lv: 32, boss: true, enemies: ['metalgreymon', 'mugendramon', 'skullgreymon'], bit: 760, exp: 620, core: 1, fcBit: 1050, fcCore: 3 },
+                    { id: '3-4', name: '어둠의 정상 [BOSS]', lv: 36, boss: true, enemies: ['ladydevimon', 'piemon', 'venomvamdemon'], bit: 1020, exp: 860, core: 2, fcBit: 1450, fcCore: 4 }
+                ]
+            },
+            {
+                id: 'w4', name: 'Ch.4 디지털 해저드',
+                stages: [
+                    { id: '4-1', name: '붉은 연구소', lv: 40, enemies: ['guilmon', 'growlmon', 'megalogrowlmon'], bit: 920, exp: 820, core: 1, fcBit: 1150, fcCore: 2 },
+                    { id: '4-2', name: '영혼의 신사', lv: 44, enemies: ['renamon', 'kyubimon', 'taomon'], bit: 1040, exp: 940, core: 1, fcBit: 1300, fcCore: 2 },
+                    { id: '4-3', name: '초고속 회랑', lv: 48, enemies: ['rapidmon', 'dorugreymon', 'paildramon'], bit: 1180, exp: 1100, core: 1, fcBit: 1500, fcCore: 3 },
+                    { id: '4-4', name: '해저드 코어 [BOSS]', lv: 52, boss: true, enemies: ['beelzemon', 'dukemon', 'sakuyamon'], bit: 1620, exp: 1500, core: 2, fcBit: 2300, fcCore: 5 }
+                ]
+            },
+            {
+                id: 'w5', name: 'Ch.5 로얄 나이츠',
+                stages: [
+                    { id: '5-1', name: '용과 늑대의 시련', lv: 56, enemies: ['wargreymon', 'metalgarurumon', 'magnamon'], bit: 1550, exp: 1480, core: 1, fcBit: 1900, fcCore: 3 },
+                    { id: '5-2', name: '천사의 회랑', lv: 60, enemies: ['seraphimon', 'ophanimon', 'holydramon'], bit: 1800, exp: 1750, core: 2, fcBit: 2300, fcCore: 4 },
+                    { id: '5-3', name: '수련의 성역', lv: 64, boss: true, enemies: ['saviorhackmon', 'jesmon', 'imperialdramon_fm'], bit: 2200, exp: 2150, core: 2, fcBit: 2900, fcCore: 5 },
+                    { id: '5-4', name: '공백의 옥좌 [BOSS]', lv: 68, boss: true, enemies: ['omegamon', 'alphamon', 'dukemon_cm'], bit: 2900, exp: 2800, core: 3, fcBit: 3800, fcCore: 6 }
+                ]
+            },
+            {
+                id: 'w6', name: 'Ch.6 다크 에어리어',
+                stages: [
+                    { id: '6-1', name: '칠흑의 전선', lv: 72, enemies: ['blackwargreymon', 'metalgarurumon_b', 'grankuwagamon'], bit: 2600, exp: 2600, core: 2, fcBit: 3200, fcCore: 4 },
+                    { id: '6-2', name: '마왕의 회랑', lv: 75, enemies: ['lilithmon', 'barbamon', 'leviamon'], bit: 2950, exp: 2950, core: 2, fcBit: 3600, fcCore: 5 },
+                    { id: '6-3', name: '폭식과 나태의 심연', lv: 78, boss: true, enemies: ['belphemon_rm', 'beelzemon_bm', 'belialvamdemon'], bit: 3400, exp: 3400, core: 3, fcBit: 4200, fcCore: 6 },
+                    { id: '6-4', name: '타락한 빛의 옥좌 [BOSS]', lv: 82, boss: true, enemies: ['omegamon_zwart', 'lucemon_sm', 'omegamon_zwart_d'], bit: 4200, exp: 4200, core: 4, fcBit: 5400, fcCore: 8 }
+                ]
+            },
+            {
+                id: 'w7', name: 'Ch.7 창세와 종말',
+                stages: [
+                    { id: '7-1', name: '시공의 균열', lv: 85, enemies: ['millenniummon', 'moonmillenniummon', 'grandiskuwagamon'], bit: 3900, exp: 3900, core: 3, fcBit: 4800, fcCore: 6 },
+                    { id: '7-2', name: '황제의 각성', lv: 88, boss: true, enemies: ['imperialdramon_pm', 'alphamon_ouryuken', 'dukemon_cm'], bit: 4500, exp: 4500, core: 3, fcBit: 5600, fcCore: 7 },
+                    { id: '7-3', name: '종말의 사신 [BOSS]', lv: 92, boss: true, enemies: ['apocalymon', 'zeedmillenniummon', 'lucemon_sm'], bit: 5400, exp: 5400, core: 4, fcBit: 6800, fcCore: 9 },
+                    { id: '7-4', name: '창세의 자비 [FINAL]', lv: 95, boss: true, enemies: ['jesmon_gx', 'omegamon_mm', 'alphamon_ouryuken'], bit: 7200, exp: 7200, core: 6, fcBit: 10000, fcCore: 15 }
+                ]
+            }
+        ];
+
+        const ALL_STAGES_FLAT = [];
+        WORLDS.forEach((w, wi) => w.stages.forEach((s, si) => {
+            ALL_STAGES_FLAT.push({ worldIdx: wi, stageIdx: si, id: s.id, worldName: w.name, stage: s });
+        }));
+
+        function getAttrMult(atkAttr, defAttr) {
+            if (atkAttr === 'free' || defAttr === 'free') return { mult: 1.0, tag: '' };
+            if ((atkAttr === 'vaccine' && defAttr === 'virus') ||
+                (atkAttr === 'virus' && defAttr === 'data') ||
+                (atkAttr === 'data' && defAttr === 'vaccine')) return { mult: 1.5, tag: 'WEAK' };
+            if ((atkAttr === 'virus' && defAttr === 'vaccine') ||
+                (atkAttr === 'data' && defAttr === 'virus') ||
+                (atkAttr === 'vaccine' && defAttr === 'data')) return { mult: 0.7, tag: 'RESIST' };
+            return { mult: 1.0, tag: '' };
+        }
+
+        function getExpToNext(lv) {
+            const safeLv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(lv) || 1)));
+            return Math.floor(30 + safeLv * 18 + safeLv * safeLv * 2.2);
+        }
+
+        function gainExp(inst, amount) {
+            if (!inst) return 0;
+            inst.lv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(inst.lv) || 1)));
+            inst.exp = Math.max(0, Math.floor(Number(inst.exp) || 0));
+            const add = Math.max(0, Math.floor(Number(amount) || 0));
+
+            if (inst.lv >= MAX_LV) {
+                inst.exp = 0;
+                inst.maxExp = getExpToNext(MAX_LV);
+                return 0;
+            }
+            inst.exp += add;
+            let lvUpCount = 0;
+            while (inst.lv < MAX_LV && inst.exp >= getExpToNext(inst.lv)) {
+                inst.exp -= getExpToNext(inst.lv);
+                inst.lv += 1;
+                lvUpCount += 1;
+            }
+            if (inst.lv >= MAX_LV) {
+                inst.lv = MAX_LV;
+                inst.exp = 0;
+            }
+            inst.maxExp = getExpToNext(inst.lv);
+            return lvUpCount;
+        }
+
+        /* ==========================================================================
+           3. 프로시저럴 SVG 일러스트 생성기 & 커스텀 이미지 통합 렌더러
+           ========================================================================== */
+        function getDigimonSVG(speciesId) {
+            const d = getSpecies(speciesId);
+            const c1 = d.c1, c2 = d.c2;
+            const aura = d.stage >= 5
+                ? `<circle cx="50" cy="50" r="46" fill="none" stroke="#facc15" stroke-width="2.5" stroke-dasharray="8 3" opacity="0.9"/><circle cx="50" cy="50" r="40" fill="none" stroke="#38bdf8" stroke-width="1.5" opacity="0.75"/>`
+                : d.stage === 4
+                ? `<circle cx="50" cy="50" r="44" fill="none" stroke="${c2}" stroke-width="2" stroke-dasharray="6 4" opacity="0.75"/>`
+                : d.stage === 3
+                ? `<circle cx="50" cy="50" r="42" fill="none" stroke="${c1}" stroke-width="1.5" opacity="0.45"/>` : '';
+
+            let body = '';
+            if (d.motif === 'dino') {
+                body = `<path d="M26 78 Q20 50 38 34 Q52 20 72 30 Q84 36 78 52 L66 56 L68 78 Z" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><path d="M40 28 L46 16 L54 26 L62 18 L66 28" fill="${c2}" stroke="#0f172a" stroke-width="2"/><circle cx="62" cy="38" r="3.5" fill="#fff"/><circle cx="63" cy="38" r="1.8" fill="#0f172a"/><path d="M36 58 Q50 64 58 76 L34 76 Z" fill="${c2}" opacity="0.85"/>`;
+            } else if (d.motif === 'wolf' || d.motif === 'fox') {
+                body = `<path d="M24 38 L34 14 L46 32 L56 32 L68 14 L76 38 L70 78 L30 78 Z" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><path d="M34 44 L50 58 L66 44 L50 72 Z" fill="${c2}"/><circle cx="41" cy="40" r="3" fill="#fff"/><circle cx="59" cy="40" r="3" fill="#fff"/><circle cx="41" cy="40" r="1.5" fill="#0f172a"/><circle cx="59" cy="40" r="1.5" fill="#0f172a"/>`;
+            } else if (d.motif === 'angel') {
+                body = `<path d="M12 42 Q26 20 44 44 L36 62 Q20 56 12 42 Z" fill="${c2}" stroke="#0f172a" stroke-width="2"/><path d="M88 42 Q74 20 56 44 L64 62 Q80 56 88 42 Z" fill="${c2}" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="34" r="13" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><path d="M36 48 L64 48 L68 80 L32 80 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><ellipse cx="50" cy="17" rx="12" ry="3.5" fill="none" stroke="#fde047" stroke-width="2.5"/>`;
+            } else if (d.motif === 'bug') {
+                body = `<path d="M50 12 L42 28 L58 28 Z" fill="${c2}" stroke="#0f172a" stroke-width="2"/><ellipse cx="50" cy="54" rx="24" ry="26" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><path d="M26 50 L14 42 M26 62 L14 68 M74 50 L86 42 M74 62 L86 68" stroke="${c2}" stroke-width="3.5" stroke-linecap="round"/><circle cx="42" cy="40" r="3.5" fill="#fef08a"/><circle cx="58" cy="40" r="3.5" fill="#fef08a"/>`;
+            } else if (d.motif === 'bird') {
+                body = `<path d="M10 38 Q28 24 44 48 L30 66 Z M90 38 Q72 24 56 48 L70 66 Z" fill="${c1}" stroke="${c2}" stroke-width="2"/><circle cx="50" cy="36" r="13" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><path d="M46 40 L54 40 L50 48 Z" fill="${c2}"/><circle cx="44" cy="34" r="2.5" fill="#fff"/><circle cx="56" cy="34" r="2.5" fill="#fff"/><path d="M38 50 L62 50 L56 80 L44 80 Z" fill="${c2}" stroke="#0f172a" stroke-width="2"/>`;
+            } else if (d.motif === 'plant') {
+                body = `<circle cx="50" cy="24" r="12" fill="${c2}" stroke="#0f172a" stroke-width="2"/><circle cx="50" cy="24" r="5" fill="#fef08a"/><ellipse cx="50" cy="58" rx="20" ry="22" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><circle cx="42" cy="52" r="3" fill="#fff"/><circle cx="58" cy="52" r="3" fill="#fff"/><path d="M26 58 Q14 46 22 36 M74 58 Q86 46 78 36" fill="none" stroke="${c1}" stroke-width="4" stroke-linecap="round"/>`;
+            } else if (d.motif === 'sea') {
+                body = `<path d="M22 68 Q30 30 50 28 Q70 30 78 68 Q50 84 22 68 Z" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><path d="M50 14 L44 30 L56 30 Z" fill="${c2}" stroke="#0f172a" stroke-width="2"/><circle cx="41" cy="46" r="3" fill="#0f172a"/><circle cx="59" cy="46" r="3" fill="#0f172a"/><path d="M16 62 L28 54 L26 70 Z M84 62 L72 54 L74 70 Z" fill="${c2}"/>`;
+            } else if (d.motif === 'knight' || d.motif === 'machine') {
+                body = `<path d="M34 22 L50 12 L66 22 L62 44 L38 44 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M40 32 h20" stroke="${c2}" stroke-width="4" stroke-linecap="round"/><path d="M26 48 L74 48 L68 82 L32 82 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M14 36 L26 48 L18 70 Z M86 36 L74 48 L82 70 Z" fill="${c2}" opacity="0.85"/>`;
+            } else if (d.motif === 'rabbit' || d.motif === 'puppet') {
+                body = `<path d="M36 32 Q24 10 38 14 Q44 22 44 34 M64 32 Q76 10 62 14 Q56 22 56 34" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><circle cx="50" cy="40" r="15" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><circle cx="44" cy="39" r="3" fill="#0f172a"/><circle cx="56" cy="39" r="3" fill="#0f172a"/><path d="M34 56 L66 56 L62 82 L38 82 Z" fill="${c2}" stroke="#0f172a" stroke-width="2.5"/>`;
+            } else if (d.motif === 'demon') {
+                body = `<path d="M10 34 L34 44 L24 62 Z M90 34 L66 44 L76 62 Z" fill="${c2}" stroke="#0f172a" stroke-width="2"/><path d="M34 26 L28 12 L42 22 M66 26 L72 12 L58 22" fill="${c2}"/><circle cx="50" cy="36" r="14" fill="${c1}" stroke="${c2}" stroke-width="2.5"/><path d="M42 35 L48 38 M58 35 L52 38" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/><path d="M34 50 L66 50 L62 82 L38 82 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
+            } else {
+                body = `<path d="M10 46 L34 28 L34 62 Z M90 46 L66 28 L66 62 Z" fill="${c2}" stroke="#0f172a" stroke-width="2"/><path d="M34 24 L50 12 L66 24 L62 46 L38 46 Z" fill="${c1}" stroke="#0f172a" stroke-width="2.5"/><circle cx="43" cy="32" r="3" fill="#fef08a"/><circle cx="57" cy="32" r="3" fill="#fef08a"/><path d="M32 48 L68 48 L72 82 L28 82 Z" fill="${c1}" stroke="${c2}" stroke-width="2.5"/>`;
+            }
+            return `<svg viewBox="0 0 100 100" class="w-full h-full drop-shadow-[0_3px_8px_rgba(0,0,0,0.7)]">${aura}${body}</svg>`;
+        }
+
+        function renderDigimonVisual(species, size) {
+            const d = typeof species === 'string' ? getSpecies(species) : (species || getSpecies('agumon'));
+            const sizeStyle = size ? `width:${size}px;height:${size}px;` : 'width:100%;height:100%;';
+            return `<div class="relative flex items-center justify-center" style="${sizeStyle}">
+                <img src="./images/${d.id}.png" alt="${d.name}" class="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.7)]" onerror="this.style.display='none'; if(this.nextElementSibling) this.nextElementSibling.style.display='block';" />
+                <div class="w-full h-full" style="display:none;">${getDigimonSVG(d.id)}</div>
+            </div>`;
+        }
+
+        /* ==========================================================================
+           4. 상태 관리 및 안전 세이브/마이그레이션
+           ========================================================================== */
+        let state = null;
+        let activeTab = 'battle';
+        let selectedBoxUid = null;
+        let dexFilterTier = 0;
+        let dexFilterAttr = 'all';
+
+        function createDigimonInstance(speciesId, lv = 1, talent = 0) {
+            const safeId = SPECIES_DB[speciesId] ? speciesId : 'agumon';
+            const safeLv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(lv) || 1)));
+            const safeTalent = Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(talent) || 0)));
+            const uid = 'd_' + (state ? state.uidCounter++ : Math.floor(Math.random() * 1e6));
+            if (state && !state.dexOwned.includes(safeId)) state.dexOwned.push(safeId);
+            return {
+                uid, speciesId: safeId, lv: safeLv, exp: 0, maxExp: getExpToNext(safeLv),
+                bond: 0, talent: safeTalent,
+                train: { hp: 0, atk: 0, def: 0, spd: 0 },
+                chips: [null, null]
+            };
+        }
+
+        function createDefaultState() {
+            const s = {
+                bit: 350, cores: 2, selectedWorld: 0, clearedStages: [],
+                party: [], box: [], scans: {},
+                dexOwned: ['agumon', 'gabumon', 'patamon'],
+                claimedDexMilestones: [],
+                disks: { hp: 4, sp: 3, revive: 1 },
+                chipsInv: ['c_atk1', 'c_hp1'],
+                autoBattle: false, battleSpeed: 1, uidCounter: 4
+            };
+            const initMaxExp = getExpToNext(1);
+            const a = { uid: 'd_1', speciesId: 'agumon', lv: 1, exp: 0, maxExp: initMaxExp, bond: 5, talent: 0, train: { hp:0, atk:0, def:0, spd:0 }, chips: [null, null] };
+            const g = { uid: 'd_2', speciesId: 'gabumon', lv: 1, exp: 0, maxExp: initMaxExp, bond: 5, talent: 0, train: { hp:0, atk:0, def:0, spd:0 }, chips: [null, null] };
+            const p = { uid: 'd_3', speciesId: 'patamon', lv: 1, exp: 0, maxExp: initMaxExp, bond: 5, talent: 0, train: { hp:0, atk:0, def:0, spd:0 }, chips: [null, null] };
+            s.box = [a, g, p];
+            s.party = [a.uid, g.uid, p.uid];
+            return s;
+        }
+
+        function saveGame() {
+            try { localStorage.setItem(SAVE_KEY, JSON.stringify(state)); } catch (e) { console.error(e); }
+        }
+
+        function loadGame() {
+            state = createDefaultState();
+            try {
+                const raw = localStorage.getItem(SAVE_KEY) || localStorage.getItem('digimon_tactics_dc_save_v3');
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (!parsed || typeof parsed !== 'object') return;
+
+                state.bit = Number.isFinite(parsed.bit) ? Math.max(0, Math.floor(parsed.bit)) : 350;
+                state.cores = Number.isFinite(parsed.cores) ? Math.max(0, Math.floor(parsed.cores)) : 2;
+                state.selectedWorld = Number.isInteger(parsed.selectedWorld) && parsed.selectedWorld >= 0 && parsed.selectedWorld < WORLDS.length ? parsed.selectedWorld : 0;
+                state.clearedStages = Array.isArray(parsed.clearedStages) ? parsed.clearedStages.filter(id => ALL_STAGES_FLAT.some(x => x.id === id)) : [];
+                state.scans = parsed.scans && typeof parsed.scans === 'object' ? parsed.scans : {};
+                state.dexOwned = Array.isArray(parsed.dexOwned) ? parsed.dexOwned.filter(id => !!SPECIES_DB[id]) : [];
+                state.claimedDexMilestones = Array.isArray(parsed.claimedDexMilestones) ? parsed.claimedDexMilestones : [];
+                state.disks = Object.assign({ hp: 4, sp: 3, revive: 1 }, parsed.disks || {});
+                state.chipsInv = Array.isArray(parsed.chipsInv) ? parsed.chipsInv.filter(cid => CHIPS_DB.some(c => c.id === cid)) : ['c_atk1', 'c_hp1'];
+                state.autoBattle = !!parsed.autoBattle;
+                state.battleSpeed = parsed.battleSpeed === 6 ? 6 : 1;
+                state.uidCounter = Number.isInteger(parsed.uidCounter) && parsed.uidCounter > 0 ? parsed.uidCounter : 10;
+
+                if (Array.isArray(parsed.box)) {
+                    const validBox = parsed.box
+                        .filter(d => d && typeof d === 'object' && SPECIES_DB[d.speciesId])
+                        .map(d => {
+                            const safeLv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(d.lv) || 1)));
+                            const safeExp = safeLv >= MAX_LV ? 0 : Math.max(0, Math.floor(Number(d.exp) || 0));
+                            const inst = {
+                                uid: String(d.uid || ('d_' + state.uidCounter++)),
+                                speciesId: d.speciesId,
+                                lv: safeLv,
+                                exp: safeExp,
+                                maxExp: getExpToNext(safeLv),
+                                bond: Math.max(0, Math.min(100, Math.floor(Number(d.bond) || 0))),
+                                talent: Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(d.talent) || 0))),
+                                train: Object.assign({ hp: 0, atk: 0, def: 0, spd: 0 }, d.train || {}),
+                                chips: Array.isArray(d.chips) ? [d.chips[0] || null, d.chips[1] || null] : [null, null]
+                            };
+                            if (inst.lv < MAX_LV && inst.exp >= getExpToNext(inst.lv)) gainExp(inst, 0);
+                            return inst;
+                        });
+                    if (validBox.length > 0) {
+                        state.box = validBox;
+                        const boxUids = new Set(validBox.map(x => x.uid));
+                        const validParty = Array.isArray(parsed.party) ? parsed.party.filter(uid => boxUids.has(uid)).slice(0, 3) : [];
+                        state.party = validParty.length > 0 ? validParty : validBox.slice(0, 3).map(x => x.uid);
+                    }
+                }
+                state.box.forEach(d => { if (!state.dexOwned.includes(d.speciesId)) state.dexOwned.push(d.speciesId); });
+            } catch (e) {
+                console.warn('Save recovery:', e);
+                state = createDefaultState();
+                saveGame();
+            }
+        }
+
+        function getDexBonusPct() {
+            let pct = 0;
+            (state.claimedDexMilestones || []).forEach(cnt => {
+                const m = DEX_MILESTONES.find(x => x.count === cnt);
+                if (m && m.bonusPct > pct) pct = m.bonusPct;
+            });
+            return pct;
+        }
+
+        function calcDigimonStats(inst) {
+            const base = getSpecies(inst.speciesId);
+            const lv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(inst.lv) || 1)));
+            const talent = Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(inst.talent) || 0)));
+            const lvFactor = 1 + (lv - 1) * 0.14;
+            const dexPct = getDexBonusPct();
+            const tr = inst.train || { hp: 0, atk: 0, def: 0, spd: 0 };
+
+            const rawHp = Math.floor(base.hp * lvFactor + (tr.hp || 0) * 15);
+            const rawSp = Math.floor(base.sp + (lv - 1) * 3);
+            const rawAtk = Math.floor(base.atk * lvFactor + (tr.atk || 0) * 3);
+            const rawDef = Math.floor(base.def * lvFactor + (tr.def || 0) * 2);
+            const rawSpd = Math.floor(base.spd * (1 + (lv - 1) * 0.05) + (tr.spd || 0) * 2);
+
+            const tHpPct = talent * 1.0;
+            const tAtkPct = talent * 1.0;
+            const tDefPct = +(talent * 0.8).toFixed(1);
+            const tSpdPct = +(talent * 0.4).toFixed(1);
+            const tCritAdd = Math.floor(talent * 0.15);
+
+            const tHpAdd = Math.floor(rawHp * (tHpPct / 100));
+            const tAtkAdd = Math.floor(rawAtk * (tAtkPct / 100));
+            const tDefAdd = Math.floor(rawDef * (tDefPct / 100));
+            const tSpdAdd = Math.floor(rawSpd * (tSpdPct / 100));
+
+            const dexHpAdd = Math.floor((rawHp + tHpAdd) * (dexPct / 100));
+            const dexAtkAdd = Math.floor((rawAtk + tAtkAdd) * (dexPct / 100));
+
+            let chipHp = 0, chipAtk = 0, chipDef = 0, chipSpd = 0;
+            (inst.chips || [null, null]).forEach(cid => {
+                if (!cid) return;
+                const c = CHIPS_DB.find(x => x.id === cid);
+                if (!c) return;
+                if (c.stat === 'hp') chipHp += c.val;
+                if (c.stat === 'atk') chipAtk += c.val;
+                if (c.stat === 'def') chipDef += c.val;
+                if (c.stat === 'spd') chipSpd += c.val;
+            });
+
+            return {
+                maxHp: rawHp + tHpAdd + dexHpAdd + chipHp,
+                maxSp: rawSp,
+                atk: rawAtk + tAtkAdd + dexAtkAdd + chipAtk,
+                def: rawDef + tDefAdd + chipDef,
+                spd: rawSpd + tSpdAdd + chipSpd,
+                crit: 5 + tCritAdd,
+                breakdown: {
+                    raw: { hp: rawHp, atk: rawAtk, def: rawDef, spd: rawSpd },
+                    talent: { hpPct: tHpPct, atkPct: tAtkPct, defPct: tDefPct, spdPct: tSpdPct, hpAdd: tHpAdd, atkAdd: tAtkAdd, defAdd: tDefAdd, spdAdd: tSpdAdd, critAdd: tCritAdd },
+                    dex: { pct: dexPct, hpAdd: dexHpAdd, atkAdd: dexAtkAdd },
+                    chip: { hp: chipHp, atk: chipAtk, def: chipDef, spd: chipSpd }
+                }
+            };
+        }
+
+        /* ==========================================================================
+           5. 전투 엔진 (1X / 6X 배속 + 반복 전투)
+           ========================================================================== */
+        let battleTimers = [];
+        function getDelay(ms) { return state.battleSpeed === 6 ? Math.max(35, Math.floor(ms / 6)) : ms; }
+        function scheduleBattle(fn, ms) {
+            const id = setTimeout(() => {
+                battleTimers = battleTimers.filter(t => t !== id);
+                fn();
+            }, getDelay(ms));
+            battleTimers.push(id);
+            return id;
+        }
+        function clearAllBattleTimers() {
+            battleTimers.forEach(id => clearTimeout(id));
+            battleTimers = [];
+        }
+
+        let battle = {
+            active: false, busy: false, worldIdx: 0, stageIdx: 0, stage: null,
+            allies: [], enemies: [], queue: [], currentUnit: null, selectedEnemyIdx: 0
+        };
+
+        let repeat = {
+            active: false, worldIdx: 0, stageIdx: 0, targetCount: 10, currentCount: 0,
+            wins: 0, losses: 0, autoHeal: true, stopOnScan: false,
+            totalBit: 0, totalExp: 0, totalCores: 0, scanGains: {}, levelUps: [], savedAllyState: null
+        };
+        let repeatSetupTarget = { worldIdx: 0, stageIdx: 0, count: 10 };
+
+        function resetBattleRuntimeState() {
+            clearAllBattleTimers();
+            battle.active = false;
+            battle.busy = false;
+            battle.queue = [];
+            battle.currentUnit = null;
+            battle.selectedEnemyIdx = 0;
+            const ov = document.getElementById('battle-result-overlay');
+            if (ov) ov.classList.add('hidden');
+            toggleDiscPanel(false);
+        }
+
+        function applySpeedCSS() {
+            document.documentElement.style.setProperty('--battle-speed', state.battleSpeed === 6 ? '6' : '1');
+            const btn = document.getElementById('btn-speed');
+            if (btn) {
+                btn.textContent = state.battleSpeed + 'X';
+                btn.className = state.battleSpeed === 6
+                    ? 'cyber-btn px-2 py-1.5 rounded-lg border border-amber-400 bg-amber-500/25 text-amber-300 text-[10px] font-cyber font-black'
+                    : 'cyber-btn px-2 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-300 text-[10px] font-cyber font-black';
+            }
+        }
+
+        function applyAutoUI() {
+            const btn = document.getElementById('btn-auto');
+            if (btn) {
+                btn.className = state.autoBattle
+                    ? 'cyber-btn px-2 py-1.5 rounded-lg border border-cyan-400 bg-cyan-500/25 text-cyan-200 text-[10px] font-black'
+                    : 'cyber-btn px-2 py-1.5 rounded-lg border border-slate-700 bg-slate-800 text-slate-400 text-[10px] font-black';
+            }
+        }
+
+        function toggleBattleSpeed() {
+            state.battleSpeed = state.battleSpeed === 6 ? 1 : 6;
+            applySpeedCSS();
+            saveGame();
+        }
+
+        function toggleAutoBattle() {
+            state.autoBattle = !state.autoBattle;
+            applyAutoUI();
+            saveGame();
+            if (state.autoBattle && battle.active && !battle.busy && battle.currentUnit && battle.currentUnit.side === 'ally') {
+                runAllyAuto();
+            }
+        }
+
+        function startStageBattle(worldIdx, stageIdx, isRepeatRun) {
+            const w = WORLDS[worldIdx];
+            if (!w || !w.stages[stageIdx]) return;
+            resetBattleRuntimeState();
+
+            if (!isRepeatRun) {
+                repeat.active = false;
+                document.getElementById('repeat-hud').classList.add('hidden');
+            }
+
+            const st = w.stages[stageIdx];
+            battle.worldIdx = worldIdx;
+            battle.stageIdx = stageIdx;
+            battle.stage = st;
+            battle.active = true;
+            battle.busy = false;
+
+            const partyInsts = state.party.map(uid => state.box.find(x => x.uid === uid)).filter(Boolean);
+            battle.allies = partyInsts.map((inst, idx) => {
+                const stats = calcDigimonStats(inst);
+                const sp = getSpecies(inst.speciesId);
+                let initHp = stats.maxHp, initSp = stats.maxSp;
+                if (isRepeatRun && !repeat.autoHeal && repeat.savedAllyState && repeat.savedAllyState[inst.uid]) {
+                    initHp = Math.min(stats.maxHp, Math.max(1, repeat.savedAllyState[inst.uid].hp));
+                    initSp = Math.min(stats.maxSp, repeat.savedAllyState[inst.uid].sp);
+                }
+                return {
+                    side: 'ally', idx, uid: inst.uid, speciesId: inst.speciesId, name: sp.name, attr: sp.attr,
+                    lv: inst.lv, maxHp: stats.maxHp, hp: initHp, maxSp: stats.maxSp, sp: initSp,
+                    atk: stats.atk, def: stats.def, spd: stats.spd, crit: stats.crit, guard: false, alive: true
+                };
+            });
+
+            battle.enemies = st.enemies.map((sid, idx) => {
+                const sp = getSpecies(sid);
+                const lvScale = 1 + (st.lv - 1) * 0.13;
+                const bossMult = (st.boss && idx === Math.floor(st.enemies.length / 2)) ? 1.45 : 1.0;
+                const maxHp = Math.floor(sp.hp * lvScale * bossMult * 0.85);
+                return {
+                    side: 'enemy', idx, uid: 'e_' + idx, speciesId: sp.id, name: sp.name, attr: sp.attr,
+                    lv: st.lv, maxHp, hp: maxHp, maxSp: sp.sp, sp: sp.sp,
+                    atk: Math.floor(sp.atk * lvScale * (bossMult > 1 ? 1.15 : 0.92)),
+                    def: Math.floor(sp.def * lvScale * 0.85),
+                    spd: Math.floor(sp.spd * (1 + (st.lv - 1) * 0.04)),
+                    crit: 5, guard: false, alive: true
+                };
+            });
+
+            battle.selectedEnemyIdx = 0;
+
+            document.getElementById('view-stage-select').classList.add('hidden');
+            document.getElementById('view-combat').classList.remove('hidden');
+            document.getElementById('view-combat').classList.add('flex');
+            document.getElementById('combat-stage-title').textContent = `${st.id} ${st.name} (Lv.${st.lv})`;
+
+            if (repeat.active) {
+                document.getElementById('repeat-hud').classList.remove('hidden');
+                const cntStr = repeat.targetCount === 0 ? `${repeat.currentCount + 1}/∞` : `${repeat.currentCount + 1}/${repeat.targetCount}`;
+                document.getElementById('repeat-hud-count').textContent = cntStr;
+                document.getElementById('repeat-hud-bit').textContent = repeat.totalBit.toLocaleString();
+            }
+
+            applySpeedCSS();
+            applyAutoUI();
+            buildTurnQueue();
+            setBattleLog(`${st.name} 전투 시작!`);
+            renderCombatUI();
+            scheduleBattle(nextTurn, 350);
+        }
+
+        function buildTurnQueue() {
+            const units = [...battle.allies, ...battle.enemies].filter(u => u.alive);
+            units.sort((a, b) => (b.spd + Math.random() * 2) - (a.spd + Math.random() * 2));
+            battle.queue = units;
+        }
+
+        function nextTurn() {
+            if (!battle.active) return;
+            if (battle.enemies.every(e => !e.alive)) { finishBattle(true); return; }
+            if (battle.allies.every(a => !a.alive)) { finishBattle(false); return; }
+
+            while (battle.queue.length > 0 && !battle.queue[0].alive) battle.queue.shift();
+            if (battle.queue.length === 0) buildTurnQueue();
+            const unit = battle.queue.shift();
+            if (!unit || !unit.alive) { scheduleBattle(nextTurn, 100); return; }
+
+            battle.currentUnit = unit;
+            unit.guard = false;
+
+            if (!battle.enemies[battle.selectedEnemyIdx] || !battle.enemies[battle.selectedEnemyIdx].alive) {
+                const firstAlive = battle.enemies.findIndex(e => e.alive);
+                if (firstAlive >= 0) battle.selectedEnemyIdx = firstAlive;
+            }
+
+            renderCombatUI();
+
+            if (unit.side === 'enemy') {
+                battle.busy = true;
+                scheduleBattle(runEnemyAI, 380);
+            } else {
+                battle.busy = false;
+                if (state.autoBattle || repeat.active) {
+                    battle.busy = true;
+                    scheduleBattle(runAllyAuto, 260);
+                } else {
+                    setBattleLog(`<span class="text-cyan-300 font-bold">${unit.name}</span>의 턴! 행동을 선택하세요.`);
+                }
+            }
+        }
+
+        function runAllyAuto() {
+            if (!battle.active || !battle.currentUnit || battle.currentUnit.side !== 'ally') return;
+            const u = battle.currentUnit;
+            const sp = getSpecies(u.speciesId);
+            const lowAlly = battle.allies.some(a => a.alive && a.hp / a.maxHp < 0.65);
+
+            if (sp.skill.type === 'heal') {
+                executeAction(u, (lowAlly && u.sp >= sp.skill.sp) ? 'skill' : 'attack');
+            } else {
+                executeAction(u, u.sp >= sp.skill.sp ? 'skill' : 'attack');
+            }
+        }
+
+        function runEnemyAI() {
+            if (!battle.active || !battle.currentUnit || battle.currentUnit.side !== 'enemy') return;
+            const u = battle.currentUnit;
+            const sp = getSpecies(u.speciesId);
+            const useSkill = u.sp >= sp.skill.sp && Math.random() < 0.45;
+            executeAction(u, useSkill ? 'skill' : 'attack');
+        }
+
+        function playerAction(type) {
+            if (!battle.active || battle.busy || !battle.currentUnit || battle.currentUnit.side !== 'ally') return;
+            const u = battle.currentUnit;
+            const sp = getSpecies(u.speciesId);
+            if (type === 'skill' && u.sp < sp.skill.sp) { showToast('SP가 부족합니다!'); return; }
+            battle.busy = true;
+            toggleDiscPanel(false);
+            executeAction(u, type);
+        }
+
+        function executeAction(actor, type) {
+            const sp = getSpecies(actor.speciesId);
+            const actorElId = `${actor.side}-card-${actor.idx}`;
+
+            if (type === 'guard') {
+                actor.guard = true;
+                actor.sp = Math.min(actor.maxSp, actor.sp + 25);
+                spawnFloat(actorElId, '🛡️ GUARD · SP+25', 'text-sky-300');
+                setBattleLog(`${actor.name}이(가) 방어 태세를 취하며 SP를 25 회복했습니다.`);
+                renderCombatUI();
+                scheduleBattle(nextTurn, 420);
+                return;
+            }
+
+            if (type === 'skill' && sp.skill.type === 'heal') {
+                actor.sp = Math.max(0, actor.sp - sp.skill.sp);
+                const team = actor.side === 'ally' ? battle.allies : battle.enemies;
+                team.forEach(m => {
+                    if (!m.alive) return;
+                    const amt = Math.floor(m.maxHp * sp.skill.mult);
+                    m.hp = Math.min(m.maxHp, m.hp + amt);
+                    triggerAnim(`${m.side}-card-${m.idx}`, 'anim-heal');
+                    spawnFloat(`${m.side}-card-${m.idx}`, `+${amt}`, 'text-emerald-400');
+                });
+                setBattleLog(`<span class="text-emerald-300 font-bold">${actor.name}</span>의 ${sp.skill.name}! 아군 체력 회복!`);
+                renderCombatUI();
+                scheduleBattle(nextTurn, 520);
+                return;
+            }
+
+            const isSkill = type === 'skill';
+            if (isSkill) actor.sp = Math.max(0, actor.sp - sp.skill.sp);
+            else actor.sp = Math.min(actor.maxSp, actor.sp + 12);
+
+            const oppTeam = actor.side === 'ally' ? battle.enemies : battle.allies;
+            const aliveOpps = oppTeam.filter(o => o.alive);
+            if (aliveOpps.length === 0) { scheduleBattle(nextTurn, 100); return; }
+
+            let targets = [];
+            if (isSkill && sp.skill.type === 'aoe') {
+                targets = aliveOpps;
+            } else if (actor.side === 'ally') {
+                const picked = battle.enemies[battle.selectedEnemyIdx];
+                targets = [picked && picked.alive ? picked : aliveOpps[0]];
+            } else {
+                targets = [aliveOpps[Math.floor(Math.random() * aliveOpps.length)]];
+            }
+
+            triggerAnim(actorElId, actor.side === 'ally' ? 'anim-dash-up' : 'anim-dash-down');
+
+            scheduleBattle(() => {
+                if (!battle.active) return;
+                const mult = isSkill ? sp.skill.mult : 1.0;
+                let totalDmg = 0;
+                let anyCrit = false;
+
+                targets.forEach(t => {
+                    const attrMod = getAttrMult(actor.attr, t.attr);
+                    const baseDmg = Math.max(2, actor.atk * mult - t.def * 0.52);
+                    const variance = 0.92 + Math.random() * 0.16;
+                    const isCrit = Math.random() * 100 < (actor.crit || 5);
+                    if (isCrit) anyCrit = true;
+
+                    let dmg = Math.max(1, Math.floor(baseDmg * attrMod.mult * variance * (isCrit ? 1.5 : 1.0)));
+                    if (t.guard) dmg = Math.max(1, Math.floor(dmg * 0.5));
+
+                    t.hp = Math.max(0, t.hp - dmg);
+                    if (t.hp <= 0) t.alive = false;
+                    totalDmg += dmg;
+
+                    const tElId = `${t.side}-card-${t.idx}`;
+                    triggerAnim(tElId, 'anim-hit');
+                    const critPrefix = isCrit ? 'CRIT! ' : '';
+                    const tagTxt = attrMod.tag === 'WEAK'
+                        ? `${critPrefix}WEAK! -${dmg}`
+                        : attrMod.tag === 'RESIST'
+                        ? `${critPrefix}RESIST -${dmg}`
+                        : `${critPrefix}-${dmg}`;
+                    const colorCls = isCrit ? 'text-yellow-300 text-sm'
+                        : attrMod.tag === 'WEAK' ? 'text-amber-300 text-sm'
+                        : attrMod.tag === 'RESIST' ? 'text-slate-400 text-xs'
+                        : 'text-rose-400 text-xs';
+                    spawnFloat(tElId, tagTxt, colorCls);
+                });
+
+                const critLabel = anyCrit ? ' <span class="text-yellow-300 font-black">[CRIT!]</span>' : '';
+                setBattleLog(isSkill
+                    ? `<span class="text-cyan-300 font-bold">${actor.name}</span>의 ✨${sp.skill.name}!${critLabel} 총 ${totalDmg} 피해!`
+                    : `${actor.name}의 공격!${critLabel} ${targets[0].name}에게 ${totalDmg} 피해!`);
+                renderCombatUI();
+                scheduleBattle(nextTurn, 480);
+            }, 180);
+        }
+
+        function useBattleDisc(kind) {
+            if (!battle.active || battle.busy || !battle.currentUnit || battle.currentUnit.side !== 'ally') return;
+            if ((state.disks[kind] || 0) <= 0) { showToast('보유한 디스크가 없습니다!'); return; }
+
+            if (kind === 'revive') {
+                const dead = battle.allies.find(a => !a.alive);
+                if (!dead) { showToast('쓰러진 아군이 없습니다.'); return; }
+                state.disks.revive--;
+                dead.alive = true;
+                dead.hp = Math.floor(dead.maxHp * 0.5);
+                triggerAnim(`ally-card-${dead.idx}`, 'anim-heal');
+                spawnFloat(`ally-card-${dead.idx}`, '✨ 부활!', 'text-amber-300');
+                setBattleLog(`${dead.name}이(가) 부활했습니다!`);
+            } else if (kind === 'hp') {
+                state.disks.hp--;
+                battle.allies.forEach(a => {
+                    if (!a.alive) return;
+                    const amt = Math.floor(a.maxHp * 0.45);
+                    a.hp = Math.min(a.maxHp, a.hp + amt);
+                    triggerAnim(`ally-card-${a.idx}`, 'anim-heal');
+                    spawnFloat(`ally-card-${a.idx}`, `+${amt}`, 'text-emerald-400');
+                });
+                setBattleLog('💿 HP 디스크 사용! 파티 체력 회복!');
+            } else if (kind === 'sp') {
+                state.disks.sp--;
+                battle.allies.forEach(a => {
+                    if (!a.alive) return;
+                    a.sp = Math.min(a.maxSp, a.sp + 40);
+                    spawnFloat(`ally-card-${a.idx}`, 'SP+40', 'text-sky-300');
+                });
+                setBattleLog('💿 SP 디스크 사용! 파티 SP +40 회복!');
+            }
+
+            battle.busy = true;
+            toggleDiscPanel(false);
+            saveGame();
+            renderCombatUI();
+            scheduleBattle(nextTurn, 450);
+        }
+
+        function finishBattle(isWin) {
+            clearAllBattleTimers();
+            battle.active = false;
+            battle.busy = false;
+
+            const st = battle.stage;
+            const scanMsgs = [];
+            let triggeredNewScan100 = false;
+
+            const uniqueEnemies = [...new Set(st.enemies)];
+            uniqueEnemies.forEach(sid => {
+                const prev = state.scans[sid] || 0;
+                const gain = isWin ? (25 + Math.floor(Math.random() * 11)) : 10;
+                const next = Math.min(200, prev + gain);
+                state.scans[sid] = next;
+                if (prev < 100 && next >= 100) triggeredNewScan100 = true;
+                scanMsgs.push(`${getSpecies(sid).name} +${next - prev}% (${next}%)`);
+                if (repeat.active) repeat.scanGains[sid] = (repeat.scanGains[sid] || 0) + (next - prev);
+            });
+
+            let gainBit = 0, gainCore = 0, isFirstClear = false;
+            if (isWin) {
+                isFirstClear = !state.clearedStages.includes(st.id);
+                gainBit = st.bit + (isFirstClear ? (st.fcBit || 0) : 0);
+                gainCore = st.core + (isFirstClear ? (st.fcCore || 0) : 0);
+                state.bit += gainBit;
+                state.cores += gainCore;
+                if (isFirstClear) state.clearedStages.push(st.id);
+
+                battle.allies.forEach(a => {
+                    const inst = state.box.find(x => x.uid === a.uid);
+                    if (!inst) return;
+                    const lvUp = gainExp(inst, st.exp);
+                    inst.bond = Math.min(100, (inst.bond || 0) + 2);
+                    if (lvUp > 0 && repeat.active) repeat.levelUps.push(`${getSpecies(inst.speciesId).name} Lv.${inst.lv}`);
+                });
+
+                if (repeat.active) {
+                    repeat.wins++;
+                    repeat.currentCount++;
+                    repeat.totalBit += gainBit;
+                    repeat.totalExp += st.exp;
+                    repeat.totalCores += gainCore;
+                    repeat.savedAllyState = {};
+                    battle.allies.forEach(a => { repeat.savedAllyState[a.uid] = { hp: a.alive ? a.hp : 1, sp: a.sp }; });
+                }
+            } else if (repeat.active) {
+                repeat.losses++;
+                repeat.currentCount++;
+            }
+
+            saveGame();
+            renderHeader();
+
+            if (repeat.active) {
+                if (!isWin) { stopRepeatBattle('전투 패배로 자동 중단'); return; }
+                if (repeat.stopOnScan && triggeredNewScan100) { stopRepeatBattle('신규 디지몬 스캔 100% 달성!'); return; }
+                if (repeat.targetCount > 0 && repeat.currentCount >= repeat.targetCount) {
+                    stopRepeatBattle(`목표 반복 횟수(${repeat.targetCount}회) 완료!`);
+                    return;
+                }
+                const waitMs = state.battleSpeed === 6 ? 600 : 2000;
+                showResultOverlay(isWin, gainBit, st.exp, gainCore, isFirstClear, scanMsgs, `🔁 ${(waitMs / 1000).toFixed(1)}초 후 다음 반복 시작...`);
+                const id = setTimeout(() => {
+                    battleTimers = battleTimers.filter(t => t !== id);
+                    if (repeat.active) startStageBattle(repeat.worldIdx, repeat.stageIdx, true);
+                }, waitMs);
+                battleTimers.push(id);
+                return;
+            }
+
+            showResultOverlay(isWin, gainBit, st.exp, gainCore, isFirstClear, scanMsgs, null);
+        }
+
+        function showResultOverlay(isWin, bit, exp, core, isFirstClear, scanMsgs, repeatText) {
+            const ov = document.getElementById('battle-result-overlay');
+            const title = document.getElementById('result-title');
+            const rewards = document.getElementById('result-rewards');
+            const scans = document.getElementById('result-scans');
+            const cd = document.getElementById('result-repeat-countdown');
+            const nextBtn = document.getElementById('btn-result-next');
+
+            title.textContent = isWin ? '🎉 VICTORY!' : '💀 DEFEAT';
+            title.className = isWin ? 'text-2xl font-black font-cyber text-cyan-300 mb-1' : 'text-2xl font-black font-cyber text-rose-400 mb-1';
+            rewards.textContent = isWin
+                ? `🪙 +${bit} Bit · EXP +${exp}${core ? ` · 💠 +${core}` : ''}${isFirstClear ? ' (최초 클리어!)' : ''}`
+                : '전투에서 패배했습니다. 육성 후 재도전하세요!';
+            scans.innerHTML = scanMsgs.length ? '📡 ' + scanMsgs.join(' / ') : '';
+
+            if (repeatText) { cd.textContent = repeatText; cd.classList.remove('hidden'); }
+            else { cd.classList.add('hidden'); }
+
+            const curFlat = ALL_STAGES_FLAT.findIndex(x => x.worldIdx === battle.worldIdx && x.stageIdx === battle.stageIdx);
+            const hasNext = isWin && curFlat >= 0 && curFlat + 1 < ALL_STAGES_FLAT.length;
+            nextBtn.classList.toggle('hidden', !hasNext);
+            ov.classList.remove('hidden');
+        }
+
+        function closeBattleResult(action) {
+            repeat.active = false;
+            document.getElementById('repeat-hud').classList.add('hidden');
+            resetBattleRuntimeState();
+
+            if (action === 'retry') {
+                startStageBattle(battle.worldIdx, battle.stageIdx, false);
+            } else if (action === 'next') {
+                const curFlat = ALL_STAGES_FLAT.findIndex(x => x.worldIdx === battle.worldIdx && x.stageIdx === battle.stageIdx);
+                if (curFlat >= 0 && curFlat + 1 < ALL_STAGES_FLAT.length) {
+                    const nxt = ALL_STAGES_FLAT[curFlat + 1];
+                    state.selectedWorld = nxt.worldIdx;
+                    saveGame();
+                    startStageBattle(nxt.worldIdx, nxt.stageIdx, false);
+                } else {
+                    returnToStageSelect();
+                }
+            } else {
+                returnToStageSelect();
+            }
+        }
+
+        function retreatBattle() {
+            if (repeat.active) { stopRepeatBattle('전투 후퇴로 중단'); return; }
+            resetBattleRuntimeState();
+            returnToStageSelect();
+        }
+
+        function returnToStageSelect() {
+            document.getElementById('view-combat').classList.add('hidden');
+            document.getElementById('view-combat').classList.remove('flex');
+            document.getElementById('view-stage-select').classList.remove('hidden');
+            renderAll();
+        }
+
+        /* ==========================================================================
+           6. 반복 전투 모달 & 리포트
+           ========================================================================== */
+        function openRepeatSetup(worldIdx, stageIdx) {
+            const w = WORLDS[worldIdx];
+            if (!w || !w.stages[stageIdx]) return;
+            repeatSetupTarget = { worldIdx, stageIdx, count: 10 };
+            document.getElementById('repeat-setup-stage-name').textContent = `${w.stages[stageIdx].id} ${w.stages[stageIdx].name}`;
+            selectRepeatCount(10);
+            document.getElementById('repeat-setup-modal').classList.remove('hidden');
+        }
+
+        function selectRepeatCount(cnt) {
+            repeatSetupTarget.count = cnt;
+            document.querySelectorAll('.rep-cnt-btn').forEach(btn => {
+                const isSel = parseInt(btn.getAttribute('data-cnt'), 10) === cnt;
+                btn.className = isSel
+                    ? 'rep-cnt-btn py-2 rounded-xl border border-purple-400 bg-purple-600/35 text-purple-100 text-xs font-black'
+                    : 'rep-cnt-btn py-2 rounded-xl border border-slate-700 bg-slate-800 text-slate-400 text-xs font-bold';
+            });
+        }
+
+        function closeRepeatSetup() { document.getElementById('repeat-setup-modal').classList.add('hidden'); }
+
+        function confirmStartRepeat() {
+            closeRepeatSetup();
+            if (document.getElementById('opt-repeat-6x').checked) {
+                state.battleSpeed = 6;
+                applySpeedCSS();
+            }
+            state.autoBattle = true;
+            applyAutoUI();
+            saveGame();
+
+            repeat = {
+                active: true, worldIdx: repeatSetupTarget.worldIdx, stageIdx: repeatSetupTarget.stageIdx,
+                targetCount: repeatSetupTarget.count, currentCount: 0, wins: 0, losses: 0,
+                autoHeal: document.getElementById('opt-repeat-heal').checked,
+                stopOnScan: document.getElementById('opt-repeat-scan').checked,
+                totalBit: 0, totalExp: 0, totalCores: 0, scanGains: {}, levelUps: [], savedAllyState: null
+            };
+            startStageBattle(repeat.worldIdx, repeat.stageIdx, true);
+        }
+
+        function stopRepeatBattle(reason) {
+            clearAllBattleTimers();
+            repeat.active = false;
+            battle.active = false;
+            battle.busy = false;
+            document.getElementById('repeat-hud').classList.add('hidden');
+            document.getElementById('battle-result-overlay').classList.add('hidden');
+
+            document.getElementById('report-reason').textContent = reason;
+            const scanLines = Object.keys(repeat.scanGains).map(sid => `${getSpecies(sid).name} +${repeat.scanGains[sid]}%`).join(', ');
+            const lvLines = repeat.levelUps.length ? [...new Set(repeat.levelUps)].join(', ') : '없음';
+
+            document.getElementById('report-body').innerHTML = `
+                <div class="grid grid-cols-2 gap-2 text-center">
+                    <div class="bg-slate-950 rounded-xl p-2 border border-slate-800"><div class="text-[10px] text-slate-400">전투 결과</div><div class="font-black text-cyan-300">${repeat.wins}승 ${repeat.losses}패</div></div>
+                    <div class="bg-slate-950 rounded-xl p-2 border border-slate-800"><div class="text-[10px] text-slate-400">획득 Bit / 코어</div><div class="font-black text-amber-300">🪙${repeat.totalBit} · 💠${repeat.totalCores}</div></div>
+                </div>
+                <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><div class="text-[10px] text-slate-400">누적 EXP</div><div class="font-bold text-emerald-300">+${repeat.totalExp} EXP</div></div>
+                <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><div class="text-[10px] text-slate-400">스캔 데이터 상승</div><div class="text-[11px] text-cyan-200 mt-0.5">${scanLines || '없음'}</div></div>
+                <div class="bg-slate-950 rounded-xl p-2.5 border border-slate-800"><div class="text-[10px] text-slate-400">레벨업 요약</div><div class="text-[11px] text-purple-200 mt-0.5">${lvLines}</div></div>
+            `;
+            document.getElementById('repeat-report-modal').classList.remove('hidden');
+        }
+
+        function restartRepeatFromReport() {
+            document.getElementById('repeat-report-modal').classList.add('hidden');
+            openRepeatSetup(repeat.worldIdx, repeat.stageIdx);
+        }
+
+        function closeRepeatReportToStages() {
+            document.getElementById('repeat-report-modal').classList.add('hidden');
+            resetBattleRuntimeState();
+            returnToStageSelect();
+        }
+
+        /* ==========================================================================
+           7. 육성 / 진화 / 디지랩 / 상점 액션
+           ========================================================================== */
+        function selectBoxDigimon(uid) { selectedBoxUid = uid; renderTrainTab(); }
+
+        function togglePartyMember(uid) {
+            const idx = state.party.indexOf(uid);
+            if (idx >= 0) {
+                if (state.party.length <= 1) { showToast('파티에는 최소 1마리가 필요합니다.'); return; }
+                state.party.splice(idx, 1);
+            } else {
+                if (state.party.length >= 3) { showToast('파티는 최대 3마리까지 편성할 수 있습니다.'); return; }
+                state.party.push(uid);
+            }
+            saveGame();
+            renderAll();
+        }
+
+        function trainDigimon(uid, statKey) {
+            const inst = state.box.find(x => x.uid === uid);
+            if (!inst) return false;
+            const lv = inst.train[statKey] || 0;
+            const cost = 60 + lv * 45;
+            if (state.bit < cost) { showToast(`Bit가 부족합니다! (🪙${cost} 필요)`); return false; }
+            state.bit -= cost;
+            inst.train[statKey] = lv + 1;
+            inst.bond = Math.min(100, (inst.bond || 0) + 3);
+            inst.talent = Math.min(MAX_TALENT, (inst.talent || 0) + 1);
+            saveGame();
+            showToast(`🏋️ ${getSpecies(inst.speciesId).name} 특훈 완료! (재능 +1)`);
+            renderAll();
+            return true;
+        }
+
+        /* --- 꾹 눌러서 연속 특훈 (Press-and-Hold Continuous Training) --- */
+        let holdTrain = {
+            active: false,
+            uid: null,
+            statKey: null,
+            timerId: null,
+            ticks: 0,
+            pointerId: null
+        };
+
+        function getHoldInterval(ticks) {
+            if (ticks <= 5) return 130;
+            if (ticks <= 15) return 75;
+            return 40;
+        }
+
+        function updateTrainDetailInPlace(inst) {
+            if (!inst) return;
+            const st = calcDigimonStats(inst);
+            const bd = st.breakdown;
+            const talentVal = Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(inst.talent) || 0)));
+
+            const setText = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+            setText('td-bond', inst.bond || 0);
+            setText('td-crit', `${st.crit}%`);
+            setText('td-stat-hp', st.maxHp);
+            setText('td-stat-sp', st.maxSp);
+            setText('td-stat-atk', st.atk);
+            setText('td-stat-def', st.def);
+            setText('td-stat-spd', st.spd);
+
+            setText('td-talent-text', `재능 ${talentVal} / ${MAX_TALENT}`);
+            const tBar = document.getElementById('td-talent-bar');
+            if (tBar) tBar.style.width = `${talentVal}%`;
+
+            setText('td-t-hp', `+${bd.talent.hpPct}% (+${bd.talent.hpAdd})`);
+            setText('td-t-atk', `+${bd.talent.atkPct}% (+${bd.talent.atkAdd})`);
+            setText('td-t-def', `+${bd.talent.defPct}% (+${bd.talent.defAdd})`);
+            setText('td-t-spd', `+${bd.talent.spdPct}% (+${bd.talent.spdAdd})`);
+            setText('td-t-crit', `+${bd.talent.critAdd}%`);
+            setText('td-t-crit-total', `${st.crit}%`);
+            setText('td-atk-breakdown', `📊 ATK 내역: 기본 ${bd.raw.atk} + 재능 ${bd.talent.atkAdd} + 칩셋 ${bd.chip.atk} + 도감 ${bd.dex.atkAdd}`);
+
+            ['hp', 'atk', 'def', 'spd'].forEach(k => {
+                const cost = 60 + (inst.train[k] || 0) * 45;
+                setText(`td-train-cost-${k}`, `🪙${cost}`);
+            });
+
+            renderHeader();
+        }
+
+        function updateHoldComboBadge() {
+            const badge = document.getElementById('td-train-combo');
+            if (!badge) return;
+            if (holdTrain.active && holdTrain.ticks >= 2) {
+                badge.textContent = `🔥 연속 특훈 x${holdTrain.ticks}`;
+                badge.classList.remove('hidden');
+            } else {
+                badge.classList.add('hidden');
+            }
+        }
+
+        function performTrainTick(uid, statKey) {
+            const inst = state.box.find(x => x.uid === uid);
+            if (!inst) {
+                stopHoldTrain();
+                return false;
+            }
+            const lv = inst.train[statKey] || 0;
+            const cost = 60 + lv * 45;
+            if (state.bit < cost) {
+                stopHoldTrain(`Bit가 부족합니다! (🪙${cost} 필요)`);
+                return false;
+            }
+            state.bit -= cost;
+            inst.train[statKey] = lv + 1;
+            inst.bond = Math.min(100, (inst.bond || 0) + 3);
+            inst.talent = Math.min(MAX_TALENT, (inst.talent || 0) + 1);
+            holdTrain.ticks += 1;
+
+            // 주기적 저장 (10회마다) 및 렉 없는 부분 DOM 갱신
+            if (holdTrain.ticks % 10 === 0) saveGame();
+            updateTrainDetailInPlace(inst);
+            updateHoldComboBadge();
+            return true;
+        }
+
+        function scheduleNextHoldTick() {
+            if (!holdTrain.active) return;
+            const delay = getHoldInterval(holdTrain.ticks);
+            holdTrain.timerId = setTimeout(() => {
+                if (!holdTrain.active || activeTab !== 'train') {
+                    stopHoldTrain();
+                    return;
+                }
+                if (performTrainTick(holdTrain.uid, holdTrain.statKey)) {
+                    scheduleNextHoldTick();
+                }
+            }, delay);
+        }
+
+        function startHoldTrain(ev, uid, statKey) {
+            if (ev) {
+                if (ev.button !== undefined && ev.button !== 0) return;
+                ev.preventDefault();
+            }
+            stopHoldTrain();
+
+            holdTrain.active = true;
+            holdTrain.uid = uid;
+            holdTrain.statKey = statKey;
+            holdTrain.ticks = 0;
+            holdTrain.pointerId = ev ? ev.pointerId : null;
+
+            const btn = document.getElementById(`btn-train-${statKey}`);
+            if (btn) btn.classList.add('train-btn-holding');
+
+            // 첫 틱 즉시 실행 (단일 탭 1회 보장)
+            if (!performTrainTick(uid, statKey)) return;
+
+            // 320ms 홀드 유지 후 연속 가속 시작
+            holdTrain.timerId = setTimeout(() => {
+                if (!holdTrain.active || activeTab !== 'train') {
+                    stopHoldTrain();
+                    return;
+                }
+                if (performTrainTick(holdTrain.uid, holdTrain.statKey)) {
+                    scheduleNextHoldTick();
+                }
+            }, 320);
+        }
+
+        function stopHoldTrain(reasonMsg) {
+            if (holdTrain.timerId) {
+                clearTimeout(holdTrain.timerId);
+                holdTrain.timerId = null;
+            }
+            const wasActive = holdTrain.active;
+            const prevKey = holdTrain.statKey;
+            const totalTicks = holdTrain.ticks;
+            const prevUid = holdTrain.uid;
+
+            holdTrain.active = false;
+            holdTrain.uid = null;
+            holdTrain.statKey = null;
+            holdTrain.pointerId = null;
+
+            if (prevKey) {
+                const btn = document.getElementById(`btn-train-${prevKey}`);
+                if (btn) btn.classList.remove('train-btn-holding');
+            }
+            updateHoldComboBadge();
+
+            if (wasActive) {
+                saveGame();
+                if (reasonMsg) {
+                    showToast(reasonMsg);
+                } else if (totalTicks >= 2 && prevUid) {
+                    const inst = state.box.find(x => x.uid === prevUid);
+                    if (inst) showToast(`🔥 ${getSpecies(inst.speciesId).name} 연속 특훈 x${totalTicks} 완료!`);
+                }
+            }
+        }
+
+        window.addEventListener('pointerup', () => { if (holdTrain.active) stopHoldTrain(); });
+        window.addEventListener('pointercancel', () => { if (holdTrain.active) stopHoldTrain(); });
+        window.addEventListener('blur', () => { if (holdTrain.active) stopHoldTrain(); });
+        document.addEventListener('visibilitychange', () => { if (document.hidden && holdTrain.active) stopHoldTrain(); });
+
+        function evolveDigimon(uid, targetId) {
+            const inst = state.box.find(x => x.uid === uid);
+            if (!inst || !SPECIES_DB[targetId]) return;
+            const curSp = getSpecies(inst.speciesId);
+            const evoRule = curSp.evos.find(e => e.to === targetId);
+            if (!evoRule) return;
+            if (inst.lv < evoRule.reqLv) { showToast(`레벨 ${evoRule.reqLv} 이상 필요합니다.`); return; }
+            if ((inst.bond || 0) < evoRule.reqBond) { showToast(`유대감 ${evoRule.reqBond} 이상 필요합니다.`); return; }
+
+            inst.speciesId = targetId;
+            inst.talent = Math.min(MAX_TALENT, (inst.talent || 0) + 3);
+            if (!state.dexOwned.includes(targetId)) state.dexOwned.push(targetId);
+            saveGame();
+            showToast(`✨ 진화 성공! [${getSpecies(targetId).name}] 탄생! (재능 +3)`);
+            renderAll();
+        }
+
+        function degeneratDigimon(uid) {
+            const inst = state.box.find(x => x.uid === uid);
+            if (!inst) return;
+            const curSp = getSpecies(inst.speciesId);
+            if (!curSp.prev || !SPECIES_DB[curSp.prev]) return;
+            inst.speciesId = curSp.prev;
+            inst.talent = Math.min(MAX_TALENT, (inst.talent || 0) + 5);
+            inst.lv = Math.max(1, Math.floor(inst.lv * 0.7));
+            inst.exp = 0;
+            inst.maxExp = getExpToNext(inst.lv);
+            saveGame();
+            showToast(`🔄 퇴화 완료! [${getSpecies(inst.speciesId).name}] (재능 +5)`);
+            renderAll();
+        }
+
+        function openChipEquipModal(uid, slotIdx) {
+            const inst = state.box.find(x => x.uid === uid);
+            if (!inst) return;
+            let html = `<div class="space-y-1.5">`;
+            if (inst.chips[slotIdx]) {
+                html += `<button onclick="unequipChip('${uid}', ${slotIdx})" class="cyber-btn w-full py-2 rounded-xl bg-rose-600/80 text-white font-bold text-xs">장착 해제</button>`;
+            }
+            if (state.chipsInv.length === 0) {
+                html += `<div class="text-center text-slate-400 py-3">보유한 칩셋이 없습니다. 디지랩 상점에서 구매하세요!</div>`;
+            } else {
+                state.chipsInv.forEach((cid, i) => {
+                    const c = CHIPS_DB.find(x => x.id === cid);
+                    if (!c) return;
+                    html += `<button onclick="equipChip('${uid}', ${slotIdx}, ${i})" class="cyber-btn w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-800 border border-cyan-500/30 text-xs">
+                        <span class="font-bold text-cyan-200">${c.name}</span>
+                        <span class="text-emerald-300 font-bold">${c.stat.toUpperCase()} +${c.val}</span>
+                    </button>`;
+                });
+            }
+            html += `</div>`;
+            showModal(`💾 칩셋 슬롯 ${slotIdx + 1} 장착`, html, null, true);
+        }
+
+        function equipChip(uid, slotIdx, invIdx) {
+            const inst = state.box.find(x => x.uid === uid);
+            if (!inst || !state.chipsInv[invIdx]) return;
+            const cid = state.chipsInv.splice(invIdx, 1)[0];
+            if (inst.chips[slotIdx]) state.chipsInv.push(inst.chips[slotIdx]);
+            inst.chips[slotIdx] = cid;
+            saveGame(); closeModal(); renderAll();
+        }
+
+        function unequipChip(uid, slotIdx) {
+            const inst = state.box.find(x => x.uid === uid);
+            if (!inst || !inst.chips[slotIdx]) return;
+            state.chipsInv.push(inst.chips[slotIdx]);
+            inst.chips[slotIdx] = null;
+            saveGame(); closeModal(); renderAll();
+        }
+
+        function convertScan(speciesId) {
+            const scan = state.scans[speciesId] || 0;
+            if (scan < 100) return;
+            const is200 = scan >= 200;
+            state.scans[speciesId] = Math.max(0, scan - (is200 ? 200 : 100));
+            const inst = createDigimonInstance(speciesId, 1, is200 ? 10 : 0);
+            state.box.push(inst);
+            saveGame();
+            showToast(`📡 디지컨버트 성공! [${getSpecies(speciesId).name}] 영입${is200 ? ' (재능+10!)' : ''}`);
+            renderAll();
+        }
+
+        function hatchEgg(mode) {
+            let pool = ROOKIE_IDS, talent = 0, lv = 1;
+            if (mode === 'normal') {
+                if (state.bit < 300) { showToast('Bit가 부족합니다! (🪙 300 필요)'); return; }
+                state.bit -= 300;
+            } else if (mode === 'rare') {
+                if (state.cores < 3) { showToast('데이터 코어가 부족합니다! (💠 3 필요)'); return; }
+                state.cores -= 3; pool = RARE_EGG_IDS; talent = 10; lv = 8;
+            } else if (mode === 'legend') {
+                if (state.cores < 10) { showToast('데이터 코어가 부족합니다! (💠 10 필요)'); return; }
+                state.cores -= 10; pool = LEGEND_EGG_IDS; talent = 20; lv = 20;
+            }
+            const pick = pool[Math.floor(Math.random() * pool.length)];
+            const inst = createDigimonInstance(pick, lv, talent);
+            state.box.push(inst);
+            saveGame();
+            showToast(`🥚 부화 성공! [${getSpecies(pick).name}] Lv.${lv}${talent ? ` (재능+${talent})` : ''}`);
+            renderAll();
+        }
+
+        function buyDisc(kind, cost) {
+            if (state.bit < cost) { showToast('Bit가 부족합니다!'); return; }
+            state.bit -= cost;
+            state.disks[kind] = (state.disks[kind] || 0) + 1;
+            saveGame();
+            showToast('💿 디스크를 구매했습니다!');
+            renderAll();
+        }
+
+        function buyChip(chipId) {
+            const c = CHIPS_DB.find(x => x.id === chipId);
+            if (!c) return;
+            if (state.bit < c.cost) { showToast('Bit가 부족합니다!'); return; }
+            state.bit -= c.cost;
+            state.chipsInv.push(c.id);
+            saveGame();
+            showToast(`💾 [${c.name}] 구매 완료!`);
+            renderAll();
+        }
+
+        /* ==========================================================================
+           8. UI 렌더링
+           ========================================================================== */
+        function switchTab(tabName) {
+            if (battle.active && tabName !== 'battle') { showToast('전투 중에는 다른 탭으로 이동할 수 없습니다.'); return; }
+            if (holdTrain.active) stopHoldTrain();
+            activeTab = tabName;
+            ['battle', 'train', 'lab', 'dex'].forEach(t => {
+                const sec = document.getElementById('tab-' + t);
+                const nav = document.getElementById('nav-' + t);
+                if (t === tabName) {
+                    sec.classList.remove('hidden'); sec.classList.add('flex');
+                    nav.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-cyan-300 bg-cyan-500/15';
+                } else {
+                    sec.classList.add('hidden'); sec.classList.remove('flex');
+                    nav.className = 'relative flex flex-col items-center justify-center py-1.5 rounded-xl text-slate-400';
+                }
+            });
+            renderAll();
+        }
+
+        function isStageUnlocked(worldIdx, stageIdx) {
+            if (worldIdx === 0 && stageIdx === 0) return true;
+            const flatIdx = ALL_STAGES_FLAT.findIndex(x => x.worldIdx === worldIdx && x.stageIdx === stageIdx);
+            if (flatIdx <= 0) return true;
+            return state.clearedStages.includes(ALL_STAGES_FLAT[flatIdx - 1].id);
+        }
+
+        function renderHeader() {
+            document.getElementById('ui-bit').textContent = state.bit.toLocaleString();
+            document.getElementById('ui-cores').textContent = state.cores.toLocaleString();
+            let power = 0;
+            state.party.forEach(uid => {
+                const inst = state.box.find(x => x.uid === uid);
+                if (!inst) return;
+                const st = calcDigimonStats(inst);
+                power += Math.floor(st.maxHp * 0.25 + st.atk * 2.2 + st.def * 1.5 + st.spd * 1.2);
+            });
+            document.getElementById('ui-party-power').textContent = `전투력 ${power.toLocaleString()}`;
+            document.getElementById('badge-lab').classList.toggle('hidden', !Object.values(state.scans).some(v => v >= 100));
+            document.getElementById('badge-dex').classList.toggle('hidden', !DEX_MILESTONES.some(m => state.dexOwned.length >= m.count && !state.claimedDexMilestones.includes(m.count)));
+        }
+
+        function renderStageSelect() {
+            document.getElementById('world-tabs').innerHTML = WORLDS.map((w, idx) => {
+                const clearedCnt = w.stages.filter(s => state.clearedStages.includes(s.id)).length;
+                return `<button onclick="selectWorld(${idx})" class="cyber-btn py-2 px-2.5 rounded-xl text-[11px] font-black border shrink-0 ${state.selectedWorld === idx ? 'bg-cyan-500/20 border-cyan-400 text-cyan-200' : 'bg-slate-900/80 border-slate-700 text-slate-400'}">${w.name} <span class="text-[9px] opacity-80">${clearedCnt}/${w.stages.length}</span></button>`;
+            }).join('');
+
+            const w = WORLDS[state.selectedWorld] || WORLDS[0];
+            document.getElementById('stage-list').innerHTML = w.stages.map((st, sIdx) => {
+                const cleared = state.clearedStages.includes(st.id);
+                const unlocked = isStageUnlocked(state.selectedWorld, sIdx);
+                const enemyChips = st.enemies.map(e => `<span class="inline-flex items-center gap-0.5 bg-slate-950/90 border border-slate-700/80 px-1.5 py-0.5 rounded text-[9px] text-slate-200">${getSpecies(e).name} <span class="text-cyan-400">${state.scans[e] || 0}%</span></span>`).join(' ');
+                return `
+                    <div class="holo-card rounded-xl p-3 flex flex-col gap-2 ${st.boss ? 'border-orange-500/50' : ''} ${!unlocked ? 'opacity-55' : ''}">
+                        <div class="flex items-start justify-between gap-2">
+                            <div class="min-w-0 flex-1">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <span class="text-[10px] font-cyber font-bold px-1.5 py-0.5 rounded ${st.boss ? 'bg-orange-500/20 text-orange-300' : 'bg-slate-800 text-cyan-300'}">${st.id}</span>
+                                    <span class="text-xs font-black text-white truncate">${st.name}</span>
+                                    <span class="text-[10px] text-slate-400">Lv.${st.lv}</span>
+                                    ${cleared ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold">CLEAR</span>' : `<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold">최초 +🪙${st.fcBit}${st.fcCore ? ' 💠' + st.fcCore : ''}</span>`}
+                                </div>
+                                <div class="flex flex-wrap gap-1 mt-1.5">${enemyChips}</div>
+                                <div class="text-[10px] text-amber-300/90 mt-1">보상: 🪙${st.bit} · EXP ${st.exp}${st.core ? ` · 💠${st.core}` : ''}</div>
+                            </div>
+                            <div class="flex flex-col gap-1 shrink-0">
+                                ${unlocked ? `
+                                    <button onclick="startStageBattle(${state.selectedWorld}, ${sIdx}, false)" class="cyber-btn px-3 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-blue-600 text-white font-black text-xs">전투</button>
+                                    <button onclick="openRepeatSetup(${state.selectedWorld}, ${sIdx})" class="cyber-btn px-2.5 py-1.5 rounded-xl bg-purple-600/85 border border-purple-400/40 text-white font-black text-[11px]">🔁 반복</button>
+                                ` : `<div class="px-3 py-3 rounded-xl bg-slate-900 border border-slate-700 text-slate-500 font-black text-xs text-center">🔒 잠김</div>`}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderCombatUI() {
+            const nextUnits = [battle.currentUnit, ...battle.queue].filter(u => u && u.alive).slice(0, 6);
+            document.getElementById('turn-timeline').innerHTML = nextUnits.map((u, i) => `
+                <span class="px-1.5 py-0.5 rounded text-[9px] font-bold truncate max-w-[58px] ${i === 0 ? 'ring-1 ring-amber-400 ' : ''}${u.side === 'ally' ? 'bg-cyan-500/25 text-cyan-200' : 'bg-rose-500/25 text-rose-200'}">${u.name}</span>
+            `).join('');
+
+            const curAlly = battle.currentUnit && battle.currentUnit.side === 'ally' ? battle.currentUnit : null;
+
+            document.getElementById('enemy-row').innerHTML = battle.enemies.map((e, idx) => {
+                const isTarget = idx === battle.selectedEnemyIdx && e.alive;
+                const isTurn = battle.currentUnit && battle.currentUnit.uid === e.uid;
+                const a = ATTR_INFO[e.attr];
+                const rel = curAlly && e.alive ? getAttrMult(curAlly.attr, e.attr) : { tag: '' };
+                return `
+                    <div id="enemy-card-${idx}" onclick="selectEnemyTarget(${idx})" class="relative rounded-xl p-1.5 bg-slate-900/90 border ${isTarget ? 'border-amber-400 ring-1 ring-amber-400/60' : isTurn ? 'border-rose-400' : 'border-slate-800'} ${!e.alive ? 'opacity-25 grayscale' : 'cursor-pointer'} flex flex-col items-center">
+                        ${rel.tag ? `<span class="absolute -top-1.5 right-1 text-[8px] font-black px-1 rounded ${rel.tag === 'WEAK' ? 'bg-amber-400 text-slate-950' : 'bg-slate-700 text-slate-300'}">${rel.tag}</span>` : ''}
+                        <div class="w-12 h-12">${renderDigimonVisual(e.speciesId)}</div>
+                        <div class="text-[10px] font-bold text-white truncate w-full text-center">${a.icon}${e.name}</div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1"><div class="h-full bg-rose-500 transition-all duration-200" style="width:${Math.max(0, (e.hp / e.maxHp) * 100)}%"></div></div>
+                        <div class="text-[9px] text-rose-300 mt-0.5">${e.hp}/${e.maxHp}</div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('ally-row').innerHTML = battle.allies.map((aUnit, idx) => {
+                const isTurn = battle.currentUnit && battle.currentUnit.uid === aUnit.uid;
+                const a = ATTR_INFO[aUnit.attr];
+                return `
+                    <div id="ally-card-${idx}" class="relative rounded-xl p-1.5 bg-slate-900/90 border ${isTurn ? 'border-cyan-400 ring-1 ring-cyan-400/60' : 'border-slate-800'} ${!aUnit.alive ? 'opacity-30 grayscale' : ''} flex flex-col items-center">
+                        <div class="w-12 h-12">${renderDigimonVisual(aUnit.speciesId)}</div>
+                        <div class="text-[10px] font-bold text-cyan-200 truncate w-full text-center">${a.icon}${aUnit.name}</div>
+                        <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1"><div class="h-full bg-emerald-500 transition-all duration-200" style="width:${Math.max(0, (aUnit.hp / aUnit.maxHp) * 100)}%"></div></div>
+                        <div class="w-full h-1 bg-slate-800 rounded-full overflow-hidden mt-0.5"><div class="h-full bg-sky-400 transition-all duration-200" style="width:${Math.max(0, (aUnit.sp / aUnit.maxSp) * 100)}%"></div></div>
+                        <div class="text-[9px] text-emerald-300 mt-0.5">${aUnit.hp}/${aUnit.maxHp}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const canAct = battle.active && !battle.busy && !!curAlly && !state.autoBattle && !repeat.active;
+            ['btn-act-attack', 'btn-act-skill', 'btn-act-guard', 'btn-act-disc'].forEach(id => { document.getElementById(id).disabled = !canAct; });
+            if (curAlly) {
+                const sp = getSpecies(curAlly.speciesId);
+                document.getElementById('btn-skill-name').textContent = sp.skill.name;
+                document.getElementById('btn-skill-sp').textContent = `SP ${sp.skill.sp}`;
+                if (curAlly.sp < sp.skill.sp) document.getElementById('btn-act-skill').disabled = true;
+            }
+            document.getElementById('cnt-disc-hp').textContent = state.disks.hp || 0;
+            document.getElementById('cnt-disc-sp').textContent = state.disks.sp || 0;
+            document.getElementById('cnt-disc-revive').textContent = state.disks.revive || 0;
+        }
+
+        function renderTrainTab() {
+            if (!selectedBoxUid || !state.box.some(x => x.uid === selectedBoxUid)) {
+                selectedBoxUid = state.party[0] || (state.box[0] && state.box[0].uid);
+            }
+
+            document.getElementById('train-party-slots').innerHTML = [0, 1, 2].map(i => {
+                const uid = state.party[i];
+                const inst = uid ? state.box.find(x => x.uid === uid) : null;
+                if (!inst) return `<div class="rounded-xl p-2 bg-slate-950/60 border border-dashed border-slate-700 flex items-center justify-center text-[10px] text-slate-500 h-24">빈 슬롯</div>`;
+                const sp = getSpecies(inst.speciesId);
+                const isSel = inst.uid === selectedBoxUid;
+                return `
+                    <div onclick="selectBoxDigimon('${inst.uid}')" class="rounded-xl p-2 bg-slate-900 border ${isSel ? 'border-cyan-400' : 'border-slate-700'} ${sp.stage >= 5 ? 'ultra-frame' : ''} flex flex-col items-center cursor-pointer">
+                        <div class="w-12 h-12">${renderDigimonVisual(inst.speciesId)}</div>
+                        <div class="text-[10px] font-bold text-white truncate w-full text-center">${sp.name}</div>
+                        <div class="text-[9px] text-amber-300 font-bold">Lv.${inst.lv}</div>
+                    </div>
+                `;
+            }).join('');
+
+            const inst = state.box.find(x => x.uid === selectedBoxUid);
+            const card = document.getElementById('train-detail-card');
+            if (!inst) {
+                card.innerHTML = `<div class="text-xs text-slate-400 text-center py-4">디지몬을 선택하세요.</div>`;
+            } else {
+                const sp = getSpecies(inst.speciesId);
+                const st = calcDigimonStats(inst);
+                const bd = st.breakdown;
+                const sb = STAGE_BADGE[sp.stage];
+                const a = ATTR_INFO[sp.attr];
+                const inParty = state.party.includes(inst.uid);
+                const needExp = getExpToNext(inst.lv);
+                const expPct = inst.lv >= MAX_LV ? 100 : Math.min(100, Math.floor(((inst.exp || 0) / needExp) * 100));
+                const talentVal = Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(inst.talent) || 0)));
+
+                const evoHtml = sp.evos.length
+                    ? sp.evos.map(ev => {
+                        const target = getSpecies(ev.to);
+                        const ok = inst.lv >= ev.reqLv && (inst.bond || 0) >= ev.reqBond;
+                        return `<button onclick="evolveDigimon('${inst.uid}', '${ev.to}')" ${ok ? '' : 'disabled'} class="cyber-btn flex items-center justify-between w-full px-2.5 py-2 rounded-xl border ${ok ? 'bg-purple-600/30 border-purple-400 text-white' : 'bg-slate-950 border-slate-800 text-slate-500'} text-[11px]">
+                            <span class="font-bold">✨ ${target.name} 진화</span>
+                            <span class="text-[10px]">Lv.${ev.reqLv} · 유대${ev.reqBond}</span>
+                        </button>`;
+                    }).join('')
+                    : `<div class="text-[10px] text-slate-500">최종 진화 단계입니다.</div>`;
+
+                const chipSlotsHtml = [0, 1].map(idx => {
+                    const cid = inst.chips[idx];
+                    const c = cid ? CHIPS_DB.find(x => x.id === cid) : null;
+                    return `<button onclick="openChipEquipModal('${inst.uid}', ${idx})" class="cyber-btn py-1.5 px-2 rounded-lg border ${c ? 'bg-cyan-950/60 border-cyan-500/40 text-cyan-200' : 'bg-slate-950 border-slate-800 text-slate-500'} text-[10px] font-bold truncate">
+                        ${c ? `💾 ${c.name}` : `+ 칩셋 슬롯 ${idx + 1}`}
+                    </button>`;
+                }).join('');
+
+                card.innerHTML = `
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="w-14 h-14 rounded-xl bg-slate-950 border border-cyan-500/30 ${sp.stage >= 5 ? 'ultra-frame' : ''} p-1 shrink-0">${renderDigimonVisual(inst.speciesId)}</div>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1">
+                                    <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${sb.cls}">${sb.label}</span>
+                                    <span class="text-[10px] ${a.color} font-bold">${a.icon}${a.name}</span>
+                                </div>
+                                <div class="text-sm font-black text-white mt-0.5 truncate">${sp.name} <span class="text-amber-300 text-xs">Lv.${inst.lv}/${MAX_LV}</span></div>
+                                <div class="text-[10px] text-slate-400">유대감 <span id="td-bond">${inst.bond || 0}</span> · 치명타 <span id="td-crit" class="text-yellow-300 font-bold">${st.crit}%</span></div>
+                            </div>
+                        </div>
+                        <button onclick="togglePartyMember('${inst.uid}')" class="cyber-btn px-2.5 py-2 rounded-xl text-[11px] font-black shrink-0 ${inParty ? 'bg-rose-600/80 text-white' : 'bg-cyan-600 text-white'}">${inParty ? '파티 해제' : '파티 편성'}</button>
+                    </div>
+
+                    <div class="mb-2.5">
+                        <div class="flex justify-between text-[9px] text-slate-400 mb-0.5">
+                            <span>경험치 (EXP)</span>
+                            <span class="text-cyan-300 font-bold">${inst.lv >= MAX_LV ? 'MAX LEVEL' : `${inst.exp || 0} / ${needExp} (${expPct}%)`}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-950 rounded-full overflow-hidden border border-slate-800">
+                            <div class="h-full bg-gradient-to-r from-cyan-500 to-blue-400 transition-all duration-300" style="width:${expPct}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-5 gap-1 text-center bg-slate-950/80 rounded-xl p-2 mb-2 text-[10px]">
+                        <div><div class="text-slate-400">HP</div><div id="td-stat-hp" class="font-bold text-emerald-400">${st.maxHp}</div></div>
+                        <div><div class="text-slate-400">SP</div><div id="td-stat-sp" class="font-bold text-sky-400">${st.maxSp}</div></div>
+                        <div><div class="text-slate-400">ATK</div><div id="td-stat-atk" class="font-bold text-orange-400">${st.atk}</div></div>
+                        <div><div class="text-slate-400">DEF</div><div id="td-stat-def" class="font-bold text-cyan-300">${st.def}</div></div>
+                        <div><div class="text-slate-400">SPD</div><div id="td-stat-spd" class="font-bold text-purple-300">${st.spd}</div></div>
+                    </div>
+
+                    <div class="bg-gradient-to-br from-amber-950/40 to-slate-950/90 border border-amber-500/40 rounded-xl p-2.5 mb-2.5">
+                        <div class="flex items-center justify-between mb-1">
+                            <span class="text-[11px] font-black text-amber-300">✨ 재능 보너스 (TALENT BONUS)</span>
+                            <span id="td-talent-text" class="text-[11px] font-black text-white">재능 ${talentVal} / ${MAX_TALENT}</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden border border-amber-500/30 mb-2">
+                            <div id="td-talent-bar" class="h-full bg-gradient-to-r from-amber-500 to-yellow-300 transition-all duration-150" style="width:${talentVal}%"></div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-x-2 gap-y-1 text-[10px] mb-1.5">
+                            <div class="text-emerald-300">HP <span id="td-t-hp" class="font-bold">+${bd.talent.hpPct}% (+${bd.talent.hpAdd})</span></div>
+                            <div class="text-orange-300">ATK <span id="td-t-atk" class="font-bold">+${bd.talent.atkPct}% (+${bd.talent.atkAdd})</span></div>
+                            <div class="text-cyan-300">DEF <span id="td-t-def" class="font-bold">+${bd.talent.defPct}% (+${bd.talent.defAdd})</span></div>
+                            <div class="text-purple-300">SPD <span id="td-t-spd" class="font-bold">+${bd.talent.spdPct}% (+${bd.talent.spdAdd})</span></div>
+                            <div class="text-yellow-300 col-span-2">CRIT 치명타 확률 <span id="td-t-crit" class="font-bold">+${bd.talent.critAdd}%</span> (총 <span id="td-t-crit-total">${st.crit}%</span>, 발동 시 1.5x 피해)</div>
+                        </div>
+                        <div class="text-[9px] text-slate-400 border-t border-slate-800/80 pt-1.5 leading-snug">
+                            <div id="td-atk-breakdown">📊 ATK 내역: 기본 ${bd.raw.atk} + 재능 ${bd.talent.atkAdd} + 칩셋 ${bd.chip.atk} + 도감 ${bd.dex.atkAdd}</div>
+                            <div class="text-amber-200/80 mt-0.5">💡 재능 상승법: 200% 컨버트(+10), 진화(+3)/퇴화(+5), 디지팜 특훈(+1)</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-1.5 mb-2.5">${chipSlotsHtml}</div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span class="text-[10px] font-bold text-slate-400">🏋️ 디지팜 특훈 (특훈 시 재능 +1)</span>
+                        <span id="td-train-combo" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-500/25 border border-amber-400/60 text-amber-300">🔥 연속 특훈 x2</span>
+                    </div>
+                    <div class="text-[9px] text-cyan-300/80 mb-1.5">💡 특훈 버튼을 꾹 누르면 연속으로 빠르게 올라갑니다</div>
+                    <div class="grid grid-cols-4 gap-1 mb-3">
+                        ${['hp','atk','def','spd'].map(k => {
+                            const cost = 60 + (inst.train[k] || 0) * 45;
+                            return `<button id="btn-train-${k}" onpointerdown="startHoldTrain(event, '${inst.uid}', '${k}')" onpointerup="stopHoldTrain()" onpointercancel="stopHoldTrain()" onpointerleave="stopHoldTrain()" oncontextmenu="return false;" class="cyber-btn train-hold-btn py-1.5 px-1 rounded-lg bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-200">${k.toUpperCase()}+<span id="td-train-cost-${k}" class="block text-[9px] text-amber-300">🪙${cost}</span></button>`;
+                        }).join('')}
+                    </div>
+                    <div class="text-[10px] font-bold text-purple-300 mb-1">🧬 분기 진화 / 퇴화</div>
+                    <div class="flex flex-col gap-1.5">
+                        ${evoHtml}
+                        ${sp.prev ? `<button onclick="degeneratDigimon('${inst.uid}')" class="cyber-btn w-full py-1.5 rounded-xl bg-slate-800 border border-slate-700 text-[10px] font-bold text-slate-300">🔄 ${getSpecies(sp.prev).name}(으)로 퇴화 (재능 +5)</button>` : ''}
+                    </div>
+                `;
+            }
+
+            document.getElementById('box-count').textContent = state.box.length;
+            document.getElementById('train-box-grid').innerHTML = state.box.map(b => {
+                const sp = getSpecies(b.speciesId);
+                const isSel = b.uid === selectedBoxUid;
+                const inParty = state.party.includes(b.uid);
+                return `
+                    <div onclick="selectBoxDigimon('${b.uid}')" class="relative rounded-xl p-1.5 bg-slate-900 border ${isSel ? 'border-cyan-400' : 'border-slate-800'} ${sp.stage >= 5 ? 'ultra-frame' : ''} flex flex-col items-center cursor-pointer">
+                        ${inParty ? '<span class="absolute top-1 right-1 text-[8px] px-1 rounded bg-cyan-500/30 text-cyan-200 font-bold">P</span>' : ''}
+                        <div class="w-10 h-10">${renderDigimonVisual(b.speciesId)}</div>
+                        <div class="text-[10px] font-bold text-white truncate w-full text-center">${sp.name}</div>
+                        <div class="text-[9px] text-amber-300">Lv.${b.lv}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderLabTab() {
+            const scanEntries = Object.entries(state.scans).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]);
+            const listEl = document.getElementById('lab-scan-list');
+            if (scanEntries.length === 0) {
+                listEl.innerHTML = `<div class="text-xs text-slate-500 text-center py-4">전투를 진행하면 적 디지몬의 스캔 데이터가 누적됩니다.</div>`;
+            } else {
+                listEl.innerHTML = scanEntries.map(([sid, pct]) => {
+                    const sp = getSpecies(sid);
+                    const can = pct >= 100;
+                    return `
+                        <div class="flex items-center justify-between bg-slate-950/80 border ${can ? 'border-cyan-400/60' : 'border-slate-800'} rounded-xl px-2.5 py-2 gap-2">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <div class="w-9 h-9 shrink-0">${renderDigimonVisual(sid)}</div>
+                                <div class="min-w-0">
+                                    <div class="text-xs font-bold text-white truncate">${sp.name}</div>
+                                    <div class="text-[10px] text-cyan-300 font-bold">스캔 ${pct}%</div>
+                                </div>
+                            </div>
+                            <button onclick="convertScan('${sid}')" ${can ? '' : 'disabled'} class="cyber-btn px-2.5 py-1.5 rounded-lg text-[10px] font-black shrink-0 ${pct >= 200 ? 'bg-amber-500 text-slate-950' : can ? 'bg-cyan-600 text-white' : 'bg-slate-800 text-slate-500'}">
+                                ${pct >= 200 ? '200% 영입!' : can ? '영입하기' : `${pct}%`}
+                            </button>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            document.getElementById('lab-chip-shop').innerHTML = CHIPS_DB.map(c => `
+                <button onclick="buyChip('${c.id}')" class="cyber-btn flex items-center justify-between px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-left">
+                    <div>
+                        <div class="text-[11px] font-bold text-cyan-200">${c.name}</div>
+                        <div class="text-[9px] text-slate-400">${c.stat.toUpperCase()} +${c.val}</div>
+                    </div>
+                    <span class="text-[10px] font-bold text-amber-300">🪙${c.cost}</span>
+                </button>
+            `).join('');
+        }
+
+        function renderDexTab() {
+            const total = ALL_SPECIES_IDS.length;
+            const owned = state.dexOwned.length;
+            const pct = Math.floor((owned / total) * 100);
+            document.getElementById('dex-progress-text').textContent = `${owned} / ${total} (${pct}%)`;
+            document.getElementById('dex-progress-bar').style.width = `${pct}%`;
+            document.getElementById('dex-bonus-text').textContent = `파티 ATK/HP +${getDexBonusPct()}%`;
+
+            const hasClaimable = DEX_MILESTONES.some(m => owned >= m.count && !state.claimedDexMilestones.includes(m.count));
+            const mBtn = document.getElementById('btn-dex-milestone');
+            mBtn.textContent = hasClaimable ? '🎁 보상 수령!' : '보상 확인';
+            mBtn.className = `cyber-btn px-2.5 py-1 rounded-lg text-[10px] font-black ${hasClaimable ? 'bg-amber-500 text-slate-950 animate-pulse' : 'bg-amber-500/20 border border-amber-400/50 text-amber-300'}`;
+
+            const tiers = [{ v: 0, l: '전체' }, { v: 1, l: '성장기' }, { v: 2, l: '성숙기' }, { v: 3, l: '완전체' }, { v: 4, l: '궁극체' }, { v: 5, l: '초궁극체' }];
+            document.getElementById('dex-tier-filters').innerHTML = tiers.map(t => `
+                <button onclick="setDexTier(${t.v})" class="px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 border ${dexFilterTier === t.v ? 'bg-cyan-500/25 border-cyan-400 text-cyan-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">${t.l}</button>
+            `).join('');
+
+            const attrs = [{ v: 'all', l: '전체' }, { v: 'vaccine', l: '🛡️백신' }, { v: 'virus', l: '☣️바이러스' }, { v: 'data', l: '💾데이터' }, { v: 'free', l: '✦프리' }];
+            document.getElementById('dex-attr-filters').innerHTML = attrs.map(a => `
+                <button onclick="setDexAttr('${a.v}')" class="px-2 py-1 rounded-lg text-[10px] font-bold shrink-0 border ${dexFilterAttr === a.v ? 'bg-purple-500/25 border-purple-400 text-purple-200' : 'bg-slate-900 border-slate-700 text-slate-400'}">${a.l}</button>
+            `).join('');
+
+            const filtered = ALL_SPECIES_IDS.filter(sid => {
+                const d = SPECIES_DB[sid];
+                if (dexFilterTier !== 0 && d.stage !== dexFilterTier) return false;
+                if (dexFilterAttr !== 'all' && d.attr !== dexFilterAttr) return false;
+                return true;
+            });
+
+            document.getElementById('dex-grid').innerHTML = filtered.map(sid => {
+                const d = SPECIES_DB[sid];
+                const isOwned = state.dexOwned.includes(sid);
+                const scan = state.scans[sid] || 0;
+                const sb = STAGE_BADGE[d.stage];
+                const a = ATTR_INFO[d.attr];
+                return `
+                    <div onclick="openDexDetailModal('${sid}')" class="rounded-xl p-2 bg-slate-900/90 border ${isOwned ? 'border-cyan-500/40' : 'border-slate-800'} ${isOwned && d.stage >= 5 ? 'ultra-frame' : ''} flex flex-col items-center text-center cursor-pointer hover:border-cyan-300">
+                        <div class="w-12 h-12 ${isOwned ? '' : scan > 0 ? 'opacity-55 grayscale' : 'opacity-20 brightness-0'}">${renderDigimonVisual(sid)}</div>
+                        <div class="text-[10px] font-bold ${isOwned ? 'text-white' : 'text-slate-500'} truncate w-full mt-0.5">${isOwned || scan > 0 ? d.name : '???'}</div>
+                        <div class="flex items-center gap-0.5 mt-0.5">
+                            <span class="text-[8px] px-1 rounded border ${sb.cls}">${sb.label}</span>
+                            <span class="text-[9px]">${a.icon}</span>
+                        </div>
+                        <div class="text-[9px] text-cyan-400/80 mt-0.5">${isOwned ? '보유 완료' : `스캔 ${scan}%`}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openDexMilestoneModal() {
+            const owned = state.dexOwned.length;
+            let html = `<div class="space-y-2">`;
+            DEX_MILESTONES.forEach(m => {
+                const claimed = state.claimedDexMilestones.includes(m.count);
+                const canClaim = !claimed && owned >= m.count;
+                html += `
+                    <div class="flex items-center justify-between bg-slate-950/80 border ${canClaim ? 'border-amber-400' : 'border-slate-800'} rounded-xl p-2.5">
+                        <div>
+                            <div class="text-xs font-black text-white">도감 ${m.count}종 달성</div>
+                            <div class="text-[10px] text-amber-300">🪙${m.bit} · 💠${m.cores} · 파티 ATK/HP +${m.bonusPct}%</div>
+                        </div>
+                        <button onclick="claimDexMilestone(${m.count})" ${canClaim ? '' : 'disabled'} class="cyber-btn px-2.5 py-1.5 rounded-lg text-[10px] font-black ${claimed ? 'bg-slate-800 text-emerald-400' : canClaim ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-500'}">
+                            ${claimed ? '수령 완료' : canClaim ? '수령하기' : `${owned}/${m.count}`}
+                        </button>
+                    </div>
+                `;
+            });
+            html += `</div>`;
+            showModal('🏆 도감 수집 마일스톤 보상', html, null, true);
+        }
+
+        function claimDexMilestone(count) {
+            const m = DEX_MILESTONES.find(x => x.count === count);
+            if (!m || state.dexOwned.length < count || state.claimedDexMilestones.includes(count)) return;
+            state.claimedDexMilestones.push(count);
+            state.bit += m.bit;
+            state.cores += m.cores;
+            saveGame();
+            showToast(`🏆 도감 ${count}종 보상 획득! (파티 ATK/HP +${m.bonusPct}%)`);
+            renderAll();
+            openDexMilestoneModal();
+        }
+
+        function openDexDetailModal(speciesId) {
+            const d = getSpecies(speciesId);
+            const a = ATTR_INFO[d.attr];
+            const sb = STAGE_BADGE[d.stage];
+            const scan = state.scans[speciesId] || 0;
+            const dropStages = ALL_STAGES_FLAT.filter(x => x.stage.enemies.includes(speciesId)).map(x => `${x.id} ${x.stage.name}`);
+            const prevName = d.prev && SPECIES_DB[d.prev] ? SPECIES_DB[d.prev].name : '없음';
+            const nextNames = d.evos.length ? d.evos.map(e => `${getSpecies(e.to).name}(Lv.${e.reqLv})`).join(', ') : '최종 진화';
+
+            const html = `
+                <div class="flex items-center gap-3 mb-2.5">
+                    <div class="w-16 h-16 rounded-xl bg-slate-950 border border-cyan-500/40 ${d.stage >= 5 ? 'ultra-frame' : ''} p-1 shrink-0">${renderDigimonVisual(speciesId)}</div>
+                    <div>
+                        <div class="flex items-center gap-1">
+                            <span class="text-[9px] font-bold px-1.5 py-0.5 rounded border ${sb.cls}">${sb.label}</span>
+                            <span class="text-[10px] ${a.color} font-bold">${a.icon} ${a.name}</span>
+                        </div>
+                        <div class="text-sm font-black text-white mt-0.5">${d.name}</div>
+                        <div class="text-[10px] text-cyan-300">현재 스캔: ${scan}%</div>
+                    </div>
+                </div>
+                <p class="text-[11px] text-slate-300 bg-slate-950/70 p-2 rounded-lg border border-slate-800 mb-2">${d.lore}</p>
+                <div class="grid grid-cols-5 gap-1 text-center bg-slate-950/70 rounded-lg p-1.5 mb-2 text-[10px]">
+                    <div><div class="text-slate-400">HP</div><div class="font-bold text-emerald-400">${d.hp}</div></div>
+                    <div><div class="text-slate-400">SP</div><div class="font-bold text-sky-400">${d.sp}</div></div>
+                    <div><div class="text-slate-400">ATK</div><div class="font-bold text-orange-400">${d.atk}</div></div>
+                    <div><div class="text-slate-400">DEF</div><div class="font-bold text-cyan-300">${d.def}</div></div>
+                    <div><div class="text-slate-400">SPD</div><div class="font-bold text-purple-300">${d.spd}</div></div>
+                </div>
+                <div class="text-[11px] bg-slate-950/70 p-2 rounded-lg border border-slate-800 mb-2">
+                    <div class="text-cyan-300 font-bold">✨ ${d.skill.name} (SP ${d.skill.sp})</div>
+                    <div class="text-slate-300">${d.skill.desc}</div>
+                </div>
+                <div class="text-[10px] space-y-1 text-slate-300">
+                    <div><span class="text-slate-400">진화 전:</span> <span class="text-white font-bold">${prevName}</span></div>
+                    <div><span class="text-slate-400">진화 후:</span> <span class="text-amber-300 font-bold">${nextNames}</span></div>
+                    <div><span class="text-slate-400">출현 스테이지:</span> <span class="text-cyan-300">${dropStages.length ? dropStages.join(', ') : '진화 또는 디지타마 획득'}</span></div>
+                </div>
+            `;
+            showModal('📖 도감 상세 정보', html, null, true);
+        }
+
+        function openImageListModal() {
+            const lines = ALL_SPECIES_IDS.map(id => `${SPECIES_DB[id].name} : images/${id}.png`);
+            const rowsHtml = ALL_SPECIES_IDS.map((id, idx) => {
+                const d = SPECIES_DB[id];
+                const sb = STAGE_BADGE[d.stage];
+                return `<div class="flex items-center justify-between py-1 px-2 rounded bg-slate-950/70 border border-slate-800/80 text-[10px]">
+                    <span class="text-slate-200 font-bold truncate mr-2">${idx + 1}. ${d.name} <span class="text-[8px] px-1 rounded border ${sb.cls}">${sb.label}</span></span>
+                    <code class="text-cyan-300 font-mono shrink-0">images/${id}.png</code>
+                </div>`;
+            }).join('');
+
+            const html = `
+                <p class="text-[11px] text-slate-300 mb-2">
+                    <code class="text-amber-300">images/</code> 폴더에 아래 파일명으로 PNG 이미지를 넣으면 자동으로 적용됩니다. 파일이 없는 디지몬은 기존 SVG가 표시됩니다.
+                </p>
+                <button onclick="copyImageListText()" class="cyber-btn w-full py-2 mb-2.5 rounded-xl bg-cyan-600 text-white font-black text-xs">📋 전체 109종 파일명 목록 복사</button>
+                <textarea id="hidden-img-list-copy" class="sr-only" readonly>${lines.join('\n')}</textarea>
+                <div class="space-y-1 max-h-60 overflow-y-auto pr-0.5">${rowsHtml}</div>
+            `;
+            showModal(`🖼️ 커스텀 이미지 ID 목록 (${ALL_SPECIES_IDS.length}종)`, html, null, true);
+        }
+
+        function copyImageListText() {
+            const ta = document.getElementById('hidden-img-list-copy');
+            if (!ta) return;
+            ta.classList.remove('sr-only');
+            ta.select();
+            ta.setSelectionRange(0, 99999);
+            try {
+                document.execCommand('copy');
+                showToast('📋 109종 이미지 파일명 목록이 복사되었습니다!');
+            } catch (e) {
+                showToast('복사에 실패했습니다. 목록을 직접 확인해 주세요.');
+            }
+            ta.classList.add('sr-only');
+        }
+
+        /* ==========================================================================
+           9. 유틸리티 & 초기화
+           ========================================================================== */
+        function setBattleLog(html) { const el = document.getElementById('battle-log'); if (el) el.innerHTML = html; }
+        function triggerAnim(elId, cls) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls);
+            el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
+        }
+        function spawnFloat(elId, text, colorCls) {
+            const el = document.getElementById(elId);
+            if (!el) return;
+            const d = document.createElement('div');
+            d.className = `dmg-float ${colorCls}`;
+            d.textContent = text;
+            el.appendChild(d);
+            d.addEventListener('animationend', () => d.remove());
+        }
+        function showToast(msg) {
+            const c = document.getElementById('toast-container');
+            if (!c) return;
+            const el = document.createElement('div');
+            el.className = 'toast-item bg-slate-900/95 border border-cyan-400/60 text-cyan-100 text-xs font-bold px-3.5 py-2 rounded-full shadow-lg';
+            el.textContent = msg;
+            c.appendChild(el);
+            el.addEventListener('animationend', () => el.remove());
+        }
+        function toggleDiscPanel(force) {
+            const p = document.getElementById('disc-panel');
+            if (!p) return;
+            const show = typeof force === 'boolean' ? force : p.classList.contains('hidden');
+            p.classList.toggle('hidden', !show);
+        }
+
+        let modalCallback = null;
+        function showModal(title, bodyHtml, onConfirm, infoOnly) {
+            document.getElementById('modal-title').textContent = title;
+            document.getElementById('modal-body').innerHTML = bodyHtml;
+            const confirmBtn = document.getElementById('modal-confirm-btn');
+            modalCallback = onConfirm || null;
+            confirmBtn.classList.toggle('hidden', !!infoOnly || !onConfirm);
+            confirmBtn.onclick = () => { if (modalCallback) modalCallback(); closeModal(); };
+            document.getElementById('custom-modal').classList.remove('hidden');
+        }
+        function closeModal() { document.getElementById('custom-modal').classList.add('hidden'); }
+        function openResetModal() {
+            showModal('⚠️ 데이터 초기화', '저장된 모든 디지몬, 도감, 스테이지 진행 데이터가 삭제됩니다. 처음부터 다시 시작하시겠습니까?', () => {
+                resetBattleRuntimeState();
+                repeat.active = false;
+                localStorage.removeItem(SAVE_KEY);
+                state = createDefaultState();
+                saveGame();
+                returnToStageSelect();
+                showToast('데이터가 초기화되었습니다.');
+            }, false);
+        }
+
+        function renderAll() {
+            renderHeader();
+            if (activeTab === 'battle' && !battle.active) renderStageSelect();
+            if (activeTab === 'train') renderTrainTab();
+            if (activeTab === 'lab') renderLabTab();
+            if (activeTab === 'dex') renderDexTab();
+        }
+
+        window.switchTab = switchTab;
+        window.selectWorld = (idx) => { state.selectedWorld = idx; saveGame(); renderStageSelect(); };
+        window.startStageBattle = startStageBattle;
+        window.selectEnemyTarget = (idx) => { if (battle.enemies[idx] && battle.enemies[idx].alive) { battle.selectedEnemyIdx = idx; renderCombatUI(); } };
+        window.playerAction = playerAction;
+        window.toggleDiscPanel = toggleDiscPanel;
+        window.useBattleDisc = useBattleDisc;
+        window.toggleAutoBattle = toggleAutoBattle;
+        window.toggleBattleSpeed = toggleBattleSpeed;
+        window.retreatBattle = retreatBattle;
+        window.closeBattleResult = closeBattleResult;
+        window.openRepeatSetup = openRepeatSetup;
+        window.selectRepeatCount = selectRepeatCount;
+        window.closeRepeatSetup = closeRepeatSetup;
+        window.confirmStartRepeat = confirmStartRepeat;
+        window.stopRepeatBattle = stopRepeatBattle;
+        window.restartRepeatFromReport = restartRepeatFromReport;
+        window.closeRepeatReportToStages = closeRepeatReportToStages;
+        window.selectBoxDigimon = selectBoxDigimon;
+        window.togglePartyMember = togglePartyMember;
+        window.trainDigimon = trainDigimon;
+        window.startHoldTrain = startHoldTrain;
+        window.stopHoldTrain = stopHoldTrain;
+        window.evolveDigimon = evolveDigimon;
+        window.degeneratDigimon = degeneratDigimon;
+        window.openChipEquipModal = openChipEquipModal;
+        window.equipChip = equipChip;
+        window.unequipChip = unequipChip;
+        window.convertScan = convertScan;
+        window.hatchEgg = hatchEgg;
+        window.buyDisc = buyDisc;
+        window.buyChip = buyChip;
+        window.setDexTier = (v) => { dexFilterTier = v; renderDexTab(); };
+        window.setDexAttr = (v) => { dexFilterAttr = v; renderDexTab(); };
+        window.openDexDetailModal = openDexDetailModal;
+        window.openDexMilestoneModal = openDexMilestoneModal;
+        window.claimDexMilestone = claimDexMilestone;
+        window.openImageListModal = openImageListModal;
+        window.copyImageListText = copyImageListText;
+        window.closeModal = closeModal;
+        window.openResetModal = openResetModal;
+
+        function init() {
+            try {
+                loadGame();
+                applySpeedCSS();
+                applyAutoUI();
+                renderAll();
+            } catch (err) {
+                console.error('Init recovery triggered:', err);
+                state = createDefaultState();
+                saveGame();
+                renderAll();
+            }
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    })();
+    </script>
+
+    <!-- PWA 서비스 워커 등록 (오프라인 실행 지원) -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', function () {
+                navigator.serviceWorker.register('./sw.js').catch(function () {});
+            });
+        }
+    </script>
+</body>
+</html>

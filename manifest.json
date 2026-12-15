@@ -1,0 +1,24 @@
+{
+  "name": "디지몬 택틱스: 디지털 커넥트",
+  "short_name": "디지몬 택틱스",
+  "description": "디지몬 수집·진화 턴제 전략 RPG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#060b16",
+  "theme_color": "#060b16",
+  "icons": [
+    {
+      "src": "./icon.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "./icon.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
