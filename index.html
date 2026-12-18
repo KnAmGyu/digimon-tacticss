@@ -2653,6 +2653,8 @@
         window.openResetModal = openResetModal;
 
         function init() {
+            if (window.__digirogueInited) return;
+            window.__digirogueInited = true;
             try {
                 loadGame();
                 if (state.run) startWaveBattle();
@@ -2664,7 +2666,12 @@
                 renderAll();
             }
         }
-        window.addEventListener('DOMContentLoaded', init);
+        if (document.readyState === 'loading') {
+            window.addEventListener('DOMContentLoaded', init);
+        } else {
+            init();
+        }
+        window.addEventListener('load', init);
     })();
     </script>
 
