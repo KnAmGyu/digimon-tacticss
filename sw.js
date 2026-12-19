@@ -1,4 +1,4 @@
-const CACHE_NAME = 'digimon-tactics-v6.1';
+const CACHE_NAME = 'digimon-tactics-v7';
 const ASSETS = [
   './',
   './index.html',
