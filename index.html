@@ -488,9 +488,9 @@
 
     // 3) 블랙 아구몬 & 블랙 파피몬 & 즈워트 계열
     addSp('blackagumon', '블랙아구몬', 1, 'virus', 'dragon', '#334155', '#f97316', 108, 36, 19, 22, 22, '블랙 베이비 플레임', 'single', 12, 1.5, 3, [{to:'blackgreymon',reqLv:14}], '야생의 바이러스 본능을 품은 아구몬.');
-    addSp('blackgreymon', '블랙그레이몬', 2, 'virus', 'dragon', '#1e293b', '#ef4444', 188, 65, 36, 30, 26, '블랙 메가 플레임', 'single', 18, 1.68, 4, [{to:'metalgreymon_v',reqLv:26}], '칠흑의 비늘을 가진 흉포한 그레이몬.');
-    addSp('metalgreymon_v', '메탈그레이몬(청)', 3, 'virus', 'dragon', '#1d4ed8', '#94a3b8', 288, 100, 60, 42, 32, '기가 디스트로이어(청)', 'aoe', 28, 1.6, 5, [{to:'blackwargreymon',reqLv:40}], '바이러스 종의 원조 메탈그레이몬.');
-    addSp('blackwargreymon', '블랙워그레이몬', 4, 'virus', 'knight', '#0f172a', '#facc15', 415, 136, 90, 64, 40, '암흑의 가이아 포스', 'aoe', 38, 1.85, 6, [], '칠흑의 용전사. 자신의 존재 이유를 찾는다.');
+    addSp('blackgreymon', '블랙그레이몬', 2, 'virus', 'dragon', '#1e293b', '#ef4444', 188, 65, 36, 30, 26, '블랙 메가 플레임', 'single', 18, 1.68, 4, [{to:'metalgreymon_virus',reqLv:26}], '칠흑의 비늘을 가진 흉포한 그레이몬.');
+    addSp('metalgreymon_virus', '메탈그레이몬(청)', 3, 'virus', 'dragon', '#1d4ed8', '#94a3b8', 288, 100, 60, 42, 32, '기가 디스트로이어(청)', 'aoe', 28, 1.6, 5, [{to:'blackwargreymon',reqLv:40}], '바이러스 종의 원조 메탈그레이몬.');
+    addSp('blackwargreymon', '블랙워그레이몬', 4, 'virus', 'knight', '#0f172a', '#facc15', 415, 136, 90, 64, 40, '암흑의 가이아 포스', 'aoe', 38, 1.85, 6, [{to:'omegamon_zwart',reqLv:55}], '칠흑의 용전사. 자신의 존재 이유를 찾는다.');
     addSp('blackgabumon', '블랙파피몬', 1, 'virus', 'beast', '#334155', '#a855f7', 104, 34, 19, 25, 22, '다크 쁘띠 파이어', 'single', 12, 1.48, 3, [{to:'blackgarurumon',reqLv:14}], '어둠의 모피를 두른 파피몬.');
     addSp('blackgarurumon', '블랙가루몬', 2, 'virus', 'beast', '#1e293b', '#6366f1', 178, 60, 35, 36, 26, '다크 폭스 파이어', 'single', 18, 1.65, 4, [{to:'blackweregarurumon',reqLv:26}], '어둠의 화염을 뿜는 흑랑.');
     addSp('blackweregarurumon', '블랙워가루몬', 3, 'virus', 'beast', '#1e293b', '#a855f7', 272, 95, 55, 53, 32, '다크 카이저 네일', 'single', 24, 1.98, 5, [{to:'metalgarurumon_b',reqLv:40}], '그림자처럼 빠른 흑색 수인.');
@@ -552,10 +552,10 @@
 
     // 8) 테이머즈 계열 (길몬 → 그라우몬 → 메갈로그라우몬 → 듀크몬 → 듀크몬 크림슨 모드)
     addSp('guilmon', '길몬', 1, 'virus', 'dragon', '#dc2626', '#facc15', 112, 36, 20, 23, 22, '파이어볼', 'single', 12, 1.5, 3, [{to:'growlmon',reqLv:14}], '디지털 해저드의 각인을 지닌 붉은 공룡.');
-    addSp('growlmon', '그라우몬', 2, 'virus', 'dragon', '#b91c1c', '#f8fafc', 194, 65, 38, 31, 26, '익조스트 플레임', 'single', 18, 1.68, 4, [{to:'megalogrowlmon',reqLv:26}], '심홍의 마룡이라 불리는 거대 공룡.');
-    addSp('megalogrowlmon', '메갈로그라우몬', 3, 'virus', 'dragon', '#dc2626', '#cbd5e1', 298, 100, 64, 42, 32, '아토믹 블래스터', 'aoe', 28, 1.6, 5, [{to:'dukemon',reqLv:40},{to:'megidramon',reqLv:40}], '크롬디지조이드 갑옷을 장착한 대마룡.');
-    addSp('dukemon', '듀크몬', 4, 'virus', 'knight', '#f8fafc', '#dc2626', 425, 134, 98, 68, 42, '로얄 세이버', 'single', 36, 2.22, 6, [{to:'dukemon_cm',reqLv:56}], '바이러스종이면서 세계를 지키는 로얄 나이츠.');
-    addSp('dukemon_cm', '듀크몬 크림슨 모드', 5, 'vaccine', 'knight', '#dc2626', '#f8fafc', 550, 168, 124, 86, 50, '쿠오 바디스', 'aoe', 46, 2.18, 8, [], '진홍빛 날개를 펼친 듀크몬의 궁극 해방 형태.');
+    addSp('growlmon', '그라우몬', 2, 'virus', 'dragon', '#b91c1c', '#f8fafc', 194, 65, 38, 31, 26, '익조스트 플레임', 'single', 18, 1.68, 4, [{to:'wargrowlmon',reqLv:26}], '심홍의 마룡이라 불리는 거대 공룡.');
+    addSp('wargrowlmon', '메갈로그라우몬', 3, 'virus', 'dragon', '#dc2626', '#cbd5e1', 298, 100, 64, 42, 32, '아토믹 블래스터', 'aoe', 28, 1.6, 5, [{to:'gallantmon',reqLv:40},{to:'megidramon',reqLv:40}], '크롬디지조이드 갑옷을 장착한 대마룡.');
+    addSp('gallantmon', '듀크몬', 4, 'virus', 'knight', '#f8fafc', '#dc2626', 425, 134, 98, 68, 42, '로얄 세이버', 'single', 36, 2.22, 6, [{to:'gallantmon_cm',reqLv:56}], '바이러스종이면서 세계를 지키는 로얄 나이츠.');
+    addSp('gallantmon_cm', '듀크몬 크림슨 모드', 5, 'vaccine', 'knight', '#dc2626', '#f8fafc', 550, 168, 124, 86, 50, '쿠오 바디스', 'aoe', 46, 2.18, 8, [], '진홍빛 날개를 펼친 듀크몬의 궁극 해방 형태.');
     addSp('megidramon', '메기드라몬', 4, 'virus', 'dragon', '#991b1b', '#f97316', 430, 142, 86, 66, 40, '메기도 플레임', 'aoe', 38, 1.88, 7, [], '존재만으로 디지털 월드를 붕괴시키는 4대룡.');
 
     addSp('renamon', '레나몬', 1, 'data', 'beast', '#facc15', '#f8fafc', 98, 34, 18, 28, 24, '다이아몬드 스톰', 'aoe', 14, 1.32, 3, [{to:'kyubimon',reqLv:14}], '냉철하고 민첩한 여우형 디지몬.');
@@ -670,8 +670,8 @@
         imperialdramon_pm: { name: '기가 데스(성광)', type: 'pierce', sp: 44, mult: 2.34 },
         wargreymon:        { name: '브레이브 토네이도', type: 'pierce', sp: 34, mult: 2.15 },
         metalgarurumon:    { name: '그레이스 크로스', type: 'single', sp: 32, mult: 2.18 },
-        dukemon:           { name: '파이널 엘리시온', type: 'aoe', sp: 38, mult: 1.82 },
-        dukemon_cm:        { name: '인빈시블 소드', type: 'pierce', sp: 42, mult: 2.28 },
+        gallantmon:        { name: '파이널 엘리시온', type: 'aoe', sp: 38, mult: 1.82 },
+        gallantmon_cm:     { name: '인빈시블 소드', type: 'pierce', sp: 42, mult: 2.28 },
         beelzemon:         { name: '다크니스 클로', type: 'drain', sp: 34, mult: 2.08 },
         beelzemon_bm:      { name: '데스 슬링거', type: 'pierce', sp: 42, mult: 2.28 },
         alphamon:          { name: '디지털라이즈 오브 소울', type: 'aoe', sp: 38, mult: 1.84 },
@@ -717,9 +717,9 @@
     const BIOMES = [
         { name: '파일 섬 초원', pool: ['agumon','gabumon','patamon','tentomon','biyomon','palmon','gomamon','plotmon','veemon','wormmon'], bosses: ['greymon','garurumon','angemon','kabuterimon','tailmon'] },
         { name: '무한의 산맥', pool: ['greymon','garurumon','birdramon','togemon','ikkakumon','xvmon','stingmon','growlmon','kyubimon','gargomon'], bosses: ['devimon','wizardmon','blackgreymon','dorugamon','baohackmon'] },
-        { name: '서버 사막', pool: ['metalgreymon','weregarurumon','garudamon','lillymon','zudomon','atlurkabuterimon','aeroveedramon','rapidmon','taomon','megalogrowlmon'], bosses: ['skullgreymon','myotismon','kimeramon','paildramon','holyangemon'] },
-        { name: '네트워크 심층', pool: ['keramon','chrysalimon','infermon','blackweregarurumon','metalgreymon_v','neodevimon','baalmon','jewelbeemon','saviorhackmon','dorugreymon'], bosses: ['diaboromon','ladydevimon','angewomon','venommyotismon','piedmon'] },
-        { name: '로얄 나이츠 성역', pool: ['ulforceveedramon','magnamon','lordknightmon','dynasmon','sleipmon','duftmon','craniamon','gankoomon','dukemon','jesmon'], bosses: ['alphamon','omegamon','imperialdramon_fm','dukemon_cm','alphamon_ouryuken'] },
+        { name: '서버 사막', pool: ['metalgreymon','weregarurumon','garudamon','lillymon','zudomon','atlurkabuterimon','aeroveedramon','rapidmon','taomon','wargrowlmon'], bosses: ['skullgreymon','myotismon','kimeramon','paildramon','holyangemon'] },
+        { name: '네트워크 심층', pool: ['keramon','chrysalimon','infermon','blackweregarurumon','metalgreymon_virus','neodevimon','baalmon','jewelbeemon','saviorhackmon','dorugreymon'], bosses: ['diaboromon','ladydevimon','angewomon','venommyotismon','piedmon'] },
+        { name: '로얄 나이츠 성역', pool: ['ulforceveedramon','magnamon','lordknightmon','dynasmon','sleipmon','duftmon','craniamon','gankoomon','gallantmon','jesmon'], bosses: ['alphamon','omegamon','imperialdramon_fm','gallantmon_cm','alphamon_ouryuken'] },
         { name: '다크 에어리어', pool: ['lilithmon','barbamon','leviamon','belphemon_rm','beelzemon','megidramon','blackwargreymon','metalgarurumon_b','grankuwagamon','lucemon_fm'], bosses: ['beelzemon_bm','omegamon_zwart','millenniummon','moonmillenniummon','lucemon_sm','omegamon_zwart_d'] },
         { name: '올림푸스 신전', pool: ['coronamon','lunamon','firamon','lekismon','flaremon','crescemon','agnimon','wolfmon','vritramon','garmmon'], bosses: ['apollomon','dianamon','ophanimon','seraphimon','kaisergreymon','magnagarurumon'] },
         { name: '창세와 종말', pool: ['imperialdramon_dm','imperialdramon_fm','shinegreymon','miragegaogamon','siriusmon','wargreymon','metalgarurumon','rosemon','hououmon','vikemon'], bosses: ['mastemon','omegamon_mm','susanoomon','gracenovamon','imperialdramon_pm','shinegreymon_bm','jesmon_gx','armageddemon'] }
@@ -765,9 +765,10 @@
        ========================================================================= */
     const IMAGE_FALLBACKS = {
         growlmon: ['growmon'],
-        megalogrowlmon: ['wargrowlmon', 'megalogrowmon'],
-        dukemon: ['gallantmon'],
-        dukemon_cm: ['gallantmon_cm', 'dukemon_crimson'],
+        wargrowlmon: ['megalogrowlmon', 'megalogrowmon'],
+        gallantmon: ['dukemon'],
+        gallantmon_cm: ['dukemon_cm', 'dukemon_crimson'],
+        metalgreymon_virus: ['metalgreymon_v', 'metalgreymon_blue'],
         imperialdramon_dm: ['imperialdramon'],
         moonmillenniummon: ['moon_millenniummon']
     };
@@ -973,9 +974,10 @@
             if (!parsed || typeof parsed !== 'object') return;
             const ID_MIGRATE_MAP = {
                 imperialdramon: 'imperialdramon_fm',
-                wargrowlmon: 'megalogrowlmon',
-                gallantmon: 'dukemon',
-                gallantmon_cm: 'dukemon_cm'
+                megalogrowlmon: 'wargrowlmon',
+                dukemon: 'gallantmon',
+                dukemon_cm: 'gallantmon_cm',
+                metalgreymon_v: 'metalgreymon_virus'
             };
             const migrateId = (id) => ID_MIGRATE_MAP[id] || id;
 
