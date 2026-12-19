@@ -289,12 +289,12 @@
             <section id="tab-lab" class="hidden flex-1 flex-col p-2.5 gap-2.5">
                 <div class="cyber-panel rounded-2xl p-3">
                     <div class="flex items-center justify-between mb-2">
-                        <span class="text-xs font-black text-fuchsia-300">🥚 디지타마 부화 (스타터 해금 & 재능↑)</span>
+                        <span class="text-xs font-black text-fuchsia-300">🥚 디지타마 부화 (스타터 해금 & 중복 시 코스트↓)</span>
                         <span class="text-[11px] font-bold text-fuchsia-200">보유: <span id="lab-ticket-count">0</span></span>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
-                        <button onclick="hatchDigitama(1)" class="cyber-btn py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white font-black text-xs">🥚 1회 부화 (티켓 1)</button>
-                        <button onclick="hatchDigitama(5)" class="cyber-btn py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs">✨ 5회 부화 (티켓 5)</button>
+                        <button onclick="hatchDigitama(1)" class="cyber-btn py-2.5 rounded-xl bg-gradient-to-r from-fuchsia-600 to-purple-600 text-white font-black text-xs">🥚 일반 부화 (티켓 1)</button>
+                        <button onclick="hatchDigitama(5)" class="cyber-btn py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-600 text-slate-950 font-black text-xs">👑 고급 부화 1마리 (티켓 5)</button>
                     </div>
                     <div class="mt-2 flex items-center justify-between bg-slate-950/60 border border-slate-800 rounded-xl px-2.5 py-2">
                         <span class="text-[11px] text-slate-300">메타 Bit로 티켓 교환</span>
@@ -424,8 +424,6 @@
        1. 핵심 상수 & 속성 상성
        ========================================================================= */
     const SAVE_KEY = 'digirogue_connect_save_v2';
-    const MAX_LV = 99;
-    const MAX_TALENT = 100;
     const MAX_CLASSIC_WAVE = 200;
 
     const ATTR_INFO = {
@@ -834,7 +832,7 @@
         revive_disk:{ id: 'revive_disk', name: '부활 디스크', icon: '🌟', desc: '전투 불능 아군 HP 60%로 부활' },
         full_heal:  { id: 'full_heal', name: '전체 회복 디스크', icon: '✨', desc: '파티 전원 HP 100% 회복 (생존자)' },
         exp_chip:   { id: 'exp_chip', name: 'EXP 부스터 칩', icon: '📘', desc: '선택한 아군 즉시 레벨 +2' },
-        evo_core:   { id: 'evo_core', name: '진화 코어', icon: '🧬', desc: '선택한 아군 즉시 레벨 +5 & 재능 +3' }
+        evo_core:   { id: 'evo_core', name: '진화 코어', icon: '🧬', desc: '선택한 아군 즉시 레벨 +5 & HP 100% 회복' }
     };
 
     function getSpecies(id) {
@@ -914,7 +912,7 @@
                 classicCleared: false,
                 unlockedStarters: [...DEFAULT_STARTERS],
                 dexOwned: [...DEFAULT_STARTERS],
-                starterTalent: {},
+                costReduction: {},
                 train: { hp: 0, atk: 0, def: 0, spd: 0, cost: 0 },
                 autoNextWave: false
             },
@@ -957,41 +955,45 @@
         return 10 + (state.meta.train.cost || 0) * 2;
     }
 
+    function getEffectiveStarterCost(id) {
+        const sp = getSpecies(id);
+        const red = (state.meta.costReduction && state.meta.costReduction[id]) || 0;
+        return Math.max(1, sp.cost - red);
+    }
+
     function getDexBonusPct() {
         const cnt = state.meta.dexOwned.length;
         return Math.min(60, Math.floor(cnt / 5) * 3);
     }
 
     function getExpToNext(lv) {
-        const n = Math.max(1, Math.min(MAX_LV, Math.floor(Number(lv) || 1)));
+        const n = Math.max(1, Math.floor(Number(lv) || 1));
         return Math.floor(40 + n * 24 + Math.pow(n, 1.45) * 4);
     }
 
     function calcMemberStats(m) {
         const sp = getSpecies(m.speciesId);
-        const lv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(m.lv) || 1)));
-        const talent = Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(m.talent) || 0)));
+        const lv = Math.max(1, Math.floor(Number(m.lv) || 1));
         const tr = state.meta.train || { hp: 0, atk: 0, def: 0, spd: 0 };
         const dexMult = 1 + getDexBonusPct() / 100;
         const buffs = (state.run && state.run.buffs) || { hpPct: 0, atkPct: 0, defPct: 0, spdPct: 0 };
 
         const lvScale = 1 + (lv - 1) * 0.135;
-        const maxHp = Math.floor(sp.hp * lvScale * (1 + talent * 0.01) * (1 + tr.hp * 0.04) * dexMult * (1 + (buffs.hpPct || 0) / 100));
-        const atk   = Math.floor(sp.atk * lvScale * (1 + talent * 0.01) * (1 + tr.atk * 0.04) * dexMult * (1 + (buffs.atkPct || 0) / 100));
-        const def   = Math.floor(sp.def * lvScale * (1 + talent * 0.008) * (1 + tr.def * 0.04) * dexMult * (1 + (buffs.defPct || 0) / 100));
-        const spd   = Math.floor(sp.spd * (1 + (lv - 1) * 0.045) * (1 + talent * 0.004) * (1 + tr.spd * 0.03) * (1 + (buffs.spdPct || 0) / 100));
+        const maxHp = Math.floor(sp.hp * lvScale * (1 + tr.hp * 0.04) * dexMult * (1 + (buffs.hpPct || 0) / 100));
+        const atk   = Math.floor(sp.atk * lvScale * (1 + tr.atk * 0.04) * dexMult * (1 + (buffs.atkPct || 0) / 100));
+        const def   = Math.floor(sp.def * lvScale * (1 + tr.def * 0.04) * dexMult * (1 + (buffs.defPct || 0) / 100));
+        const spd   = Math.floor(sp.spd * (1 + (lv - 1) * 0.045) * (1 + tr.spd * 0.03) * (1 + (buffs.spdPct || 0) / 100));
         const maxSp = Math.floor(sp.sp + (lv - 1) * 0.8);
-        const crit  = Math.min(50, 8 + Math.floor(talent * 0.15));
+        const crit  = 10;
         return { maxHp, atk, def, spd, maxSp, crit };
     }
 
-    function createRunMember(speciesId, lv, talent) {
+    function createRunMember(speciesId, lv) {
         const m = {
             uid: makeUid(),
             speciesId: SPECIES_DB[speciesId] ? speciesId : 'agumon',
-            lv: Math.max(1, Math.min(MAX_LV, Math.floor(Number(lv) || 5))),
+            lv: Math.max(1, Math.floor(Number(lv) || 5)),
             exp: 0,
-            talent: Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(talent) || 0))),
             hp: 1,
             sp: 1
         };
@@ -1003,20 +1005,18 @@
 
     function gainExp(m, amount) {
         if (!m) return 0;
-        m.lv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(m.lv) || 1)));
+        m.lv = Math.max(1, Math.floor(Number(m.lv) || 1));
         m.exp = Math.max(0, Math.floor(Number(m.exp) || 0));
-        if (m.lv >= MAX_LV) { m.exp = 0; return 0; }
         let gained = Math.max(0, Math.floor(Number(amount) || 0));
         m.exp += gained;
         let ups = 0;
         let guard = 0;
-        while (m.lv < MAX_LV && m.exp >= getExpToNext(m.lv) && guard < 100) {
+        while (m.exp >= getExpToNext(m.lv) && guard < 100) {
             m.exp -= getExpToNext(m.lv);
             m.lv += 1;
             ups += 1;
             guard += 1;
         }
-        if (m.lv >= MAX_LV) m.exp = 0;
         if (ups > 0) {
             const st = calcMemberStats(m);
             if (m.hp > 0) m.hp = Math.min(st.maxHp, m.hp + Math.floor(st.maxHp * 0.2));
@@ -1031,9 +1031,8 @@
         state.run.party.forEach(m => {
             if (!m.uid || seen.has(m.uid)) m.uid = makeUid();
             seen.add(m.uid);
-            m.lv = Math.max(1, Math.min(MAX_LV, Math.floor(Number(m.lv) || 1)));
+            m.lv = Math.max(1, Math.floor(Number(m.lv) || 1));
             m.exp = Math.max(0, Math.floor(Number(m.exp) || 0));
-            m.talent = Math.max(0, Math.min(MAX_TALENT, Math.floor(Number(m.talent) || 0)));
             const st = calcMemberStats(m);
             m.hp = Math.max(0, Math.min(st.maxHp, Math.floor(Number(m.hp) || 0)));
             m.sp = Math.max(0, Math.min(st.maxSp, Math.floor(Number(m.sp) || 0)));
@@ -1072,15 +1071,15 @@
                 state.meta.dexOwned = Array.isArray(parsed.meta.dexOwned)
                     ? [...new Set(parsed.meta.dexOwned.map(migrateId))].filter(id => !!SPECIES_DB[id])
                     : [...DEFAULT_STARTERS];
-                if (state.meta.starterTalent) {
-                    Object.keys(ID_MIGRATE_MAP).forEach(oldId => {
-                        const newId = ID_MIGRATE_MAP[oldId];
-                        if (state.meta.starterTalent[oldId] !== undefined) {
-                            state.meta.starterTalent[newId] = Math.max(state.meta.starterTalent[newId] || 0, state.meta.starterTalent[oldId]);
-                            delete state.meta.starterTalent[oldId];
-                        }
-                    });
-                }
+                state.meta.costReduction = Object.assign({}, parsed.meta.costReduction || {});
+                Object.keys(ID_MIGRATE_MAP).forEach(oldId => {
+                    const newId = ID_MIGRATE_MAP[oldId];
+                    if (state.meta.costReduction[oldId] !== undefined) {
+                        state.meta.costReduction[newId] = Math.max(state.meta.costReduction[newId] || 0, state.meta.costReduction[oldId]);
+                        delete state.meta.costReduction[oldId];
+                    }
+                });
+                delete state.meta.starterTalent;
             }
 
             if (parsed.run && Array.isArray(parsed.run.party) && parsed.run.party.length > 0) {
@@ -1110,16 +1109,22 @@
         if (!state.meta.dexOwned.includes(id)) state.meta.dexOwned.push(id);
     }
 
-    function unlockStarter(id, talentAdd = 0) {
-        if (!SPECIES_DB[id]) return;
+    function unlockStarter(id) {
+        if (!SPECIES_DB[id]) return { isNew: false, costReduced: false, newCost: 1, refundBit: 0 };
         unlockDex(id);
         if (!state.meta.unlockedStarters.includes(id)) {
             state.meta.unlockedStarters.push(id);
+            return { isNew: true, costReduced: false, newCost: getEffectiveStarterCost(id), refundBit: 0 };
         }
-        if (talentAdd > 0) {
-            const cur = state.meta.starterTalent[id] || 0;
-            state.meta.starterTalent[id] = Math.min(MAX_TALENT, cur + talentAdd);
+        const curCost = getEffectiveStarterCost(id);
+        if (curCost > 1) {
+            state.meta.costReduction = state.meta.costReduction || {};
+            state.meta.costReduction[id] = (state.meta.costReduction[id] || 0) + 1;
+            return { isNew: false, costReduced: true, newCost: getEffectiveStarterCost(id), refundBit: 0 };
         }
+        const refundBit = 80;
+        state.meta.bit += refundBit;
+        return { isNew: false, costReduced: false, newCost: 1, refundBit };
     }
 
     /* =========================================================================
@@ -1139,8 +1144,8 @@
                 showToast('스타터는 최대 3마리까지 선택할 수 있습니다.');
                 return;
             }
-            const curCost = ui.selectedStarters.reduce((s, sid) => s + getSpecies(sid).cost, 0);
-            const nextCost = getSpecies(id).cost;
+            const curCost = ui.selectedStarters.reduce((s, sid) => s + getEffectiveStarterCost(sid), 0);
+            const nextCost = getEffectiveStarterCost(id);
             if (curCost + nextCost > getMaxStarterCost()) {
                 showToast(`코스트가 부족합니다! (최대 ${getMaxStarterCost()})`);
                 return;
@@ -1155,10 +1160,7 @@
             showToast('최소 1마리의 스타터를 선택하세요!');
             return;
         }
-        const party = ui.selectedStarters.map(sid => {
-            const tal = state.meta.starterTalent[sid] || 0;
-            return createRunMember(sid, 5, tal);
-        });
+        const party = ui.selectedStarters.map(sid => createRunMember(sid, 5));
         state.run = {
             mode: ui.mode,
             wave: 1,
@@ -1176,7 +1178,7 @@
 
     function renderLobby() {
         const maxCost = getMaxStarterCost();
-        const curCost = ui.selectedStarters.reduce((s, sid) => s + getSpecies(sid).cost, 0);
+        const curCost = ui.selectedStarters.reduce((s, sid) => s + getEffectiveStarterCost(sid), 0);
         document.getElementById('lobby-cost-badge').textContent = `코스트 ${curCost} / ${maxCost}`;
 
         const btnC = document.getElementById('btn-mode-classic');
@@ -1191,27 +1193,30 @@
                 return `<div class="h-20 rounded-xl border border-dashed border-slate-700 bg-slate-950/40 flex items-center justify-center text-[10px] text-slate-500">빈 슬롯</div>`;
             }
             const sp = getSpecies(sid);
+            const effCost = getEffectiveStarterCost(sid);
+            const isReduced = effCost < sp.cost;
             return `<button onclick="toggleStarterPick('${sid}')" class="cyber-btn h-20 rounded-xl border border-cyan-400/50 bg-slate-900/90 p-1.5 flex flex-col items-center justify-center relative">
                 <span class="absolute top-1 right-1 text-[9px] text-rose-300">✕</span>
                 ${renderDigimonVisual(sp, 38)}
                 <div class="text-[10px] font-black text-white truncate w-full text-center mt-0.5">${sp.name}</div>
-                <div class="text-[9px] text-amber-300">Cost ${sp.cost}</div>
+                <div class="text-[9px] ${isReduced ? 'text-emerald-300 font-bold' : 'text-amber-300'}">Cost ${effCost}</div>
             </button>`;
         }).join('');
 
         const starters = state.meta.unlockedStarters
             .filter(id => !!SPECIES_DB[id])
-            .sort((a, b) => getSpecies(a).cost - getSpecies(b).cost || getSpecies(a).stage - getSpecies(b).stage);
+            .sort((a, b) => getEffectiveStarterCost(a) - getEffectiveStarterCost(b) || getSpecies(a).stage - getSpecies(b).stage);
         document.getElementById('lobby-starter-count').textContent = starters.length;
         const grid = document.getElementById('lobby-starter-grid');
         grid.innerHTML = starters.map(sid => {
             const sp = getSpecies(sid);
             const picked = ui.selectedStarters.includes(sid);
-            const tal = state.meta.starterTalent[sid] || 0;
+            const effCost = getEffectiveStarterCost(sid);
+            const red = sp.cost - effCost;
             const at = ATTR_INFO[sp.attr];
             return `<button onclick="toggleStarterPick('${sid}')" class="cyber-btn rounded-xl p-1.5 border flex flex-col items-center relative ${picked ? 'bg-cyan-950/60 border-cyan-400 shadow-[0_0_10px_rgba(56,189,248,0.3)]' : 'bg-slate-950/70 border-slate-800'}">
-                <span class="absolute top-1 left-1 text-[8px] font-black px-1 rounded bg-slate-900 text-amber-300 border border-amber-500/30">C${sp.cost}</span>
-                ${tal > 0 ? `<span class="absolute top-1 right-1 text-[8px] font-black text-cyan-300">✨${tal}</span>` : ''}
+                <span class="absolute top-1 left-1 text-[8px] font-black px-1 rounded bg-slate-900 ${red > 0 ? 'text-emerald-300 border border-emerald-400/40' : 'text-amber-300 border border-amber-500/30'}">C${effCost}</span>
+                ${red > 0 ? `<span class="absolute top-1 right-1 text-[8px] font-black text-emerald-300">-${red}</span>` : ''}
                 ${renderDigimonVisual(sp, 40)}
                 <div class="text-[10px] font-bold text-slate-100 truncate w-full text-center mt-0.5">${at.icon}${sp.name}</div>
             </button>`;
@@ -1298,9 +1303,10 @@
         battle.isFinalBossWave = !!cfg.isFinal;
         battle.finalBossTitle = cfg.title;
 
-        const effectiveLv = Math.floor(3 + w * 0.92 + Math.max(0, w - 10) * 0.12);
-        const enemyLv = Math.min(MAX_LV, effectiveLv);
-        const overScale = effectiveLv > MAX_LV ? 1 + (effectiveLv - MAX_LV) * 0.025 : 1;
+        const avgPartyLv = Math.round(
+            state.run.party.reduce((sum, m) => sum + Math.max(1, Math.floor(Number(m.lv) || 1)), 0) /
+            Math.max(1, state.run.party.length)
+        );
         const ramp = Math.max(0, w - 6);
         const hpRamp = 1 + ramp * 0.018;
         const atkRamp = 1 + ramp * 0.014;
@@ -1310,7 +1316,9 @@
             const sp = getSpecies(sid);
             const isCenterBoss = (idx === cfg.bossIdx);
             const isFinalCenter = cfg.isFinal && isCenterBoss;
-            const lvScale = (1 + (enemyLv - 1) * 0.13) * overScale;
+            const lvOffset = (isCenterBoss || cfg.isFinal) ? 3 : (Math.random() < 0.5 ? 2 : 3);
+            const enemyLv = Math.max(1, avgPartyLv + lvOffset);
+            const lvScale = 1 + (enemyLv - 1) * 0.13;
             const bossHpMult = isFinalCenter ? 2.55 : (cfg.isFinal ? 1.45 : (isCenterBoss ? 1.72 : 1.0));
             const bossAtkMult = isFinalCenter ? 1.38 : (cfg.isFinal ? 1.12 : (isCenterBoss ? 1.24 : 0.94));
             const maxHp = Math.floor(sp.hp * lvScale * bossHpMult * 0.86 * hpRamp);
@@ -1517,18 +1525,20 @@
         if (success) {
             target.hp = 0;
             target.alive = false;
-            unlockStarter(target.speciesId, 5);
+            const res = unlockStarter(target.speciesId);
             spawnCombatPopup(`enemy-card-${target.idx}`, '📡 스캔 성공!', 'text-emerald-300');
+            const unlockMsg = res.isNew
+                ? '스타터 해금!'
+                : (res.costReduced ? `코스트↓ (Cost ${res.newCost})` : `최소 코스트! 메타 Bit +🪙${res.refundBit}`);
 
             if (state.run.party.length < 6) {
                 const recLv = Math.max(3, Math.floor(target.lv * 0.9));
-                const tal = state.meta.starterTalent[target.speciesId] || 0;
-                const newMon = createRunMember(target.speciesId, recLv, tal);
+                const newMon = createRunMember(target.speciesId, recLv);
                 state.run.party.push(newMon);
-                setCombatLog(`📡 <span class="text-emerald-300 font-bold">${target.name}</span> 스캔 성공! 파티 합류 & 스타터 해금!`);
+                setCombatLog(`📡 <span class="text-emerald-300 font-bold">${target.name}</span> 스캔 성공! 파티 합류 & ${unlockMsg}`);
             } else {
                 state.run.runBit += 60;
-                setCombatLog(`📡 <span class="text-emerald-300 font-bold">${target.name}</span> 스캔 완료! (파티 만석: +🪙60 & 스타터 해금)`);
+                setCombatLog(`📡 <span class="text-emerald-300 font-bold">${target.name}</span> 스캔 완료! (파티 만석: +🪙60 & ${unlockMsg})`);
             }
             ensureValidEnemyTarget();
         } else {
@@ -2167,13 +2177,31 @@
         if (!m || !SPECIES_DB[targetSpeciesId]) return;
         const oldName = getSpecies(m.speciesId).name;
         m.speciesId = targetSpeciesId;
-        m.talent = Math.min(MAX_TALENT, (m.talent || 0) + 5);
         const st = calcMemberStats(m);
         if (m.hp > 0) m.hp = st.maxHp;
         m.sp = st.maxSp;
         unlockDex(targetSpeciesId);
         saveGame();
-        showToast(`✨ 진화! ${oldName} → ${getSpecies(targetSpeciesId).name}! (재능 +5)`);
+        showToast(`✨ 진화! ${oldName} → ${getSpecies(targetSpeciesId).name}!`);
+        if (draftState.active) renderDraftModal();
+        renderAll();
+    }
+
+    function executeJogress(toId, uidA, uidB) {
+        if (!state.run) return;
+        const mA = state.run.party.find(x => x.uid === uidA);
+        const mB = state.run.party.find(x => x.uid === uidB);
+        if (!mA || !mB || !SPECIES_DB[toId]) return;
+        mA.speciesId = toId;
+        mA.lv = Math.max(mA.lv, mB.lv);
+        const st = calcMemberStats(mA);
+        mA.hp = st.maxHp;
+        mA.sp = st.maxSp;
+        state.run.party = state.run.party.filter(x => x.uid !== uidB);
+        ui.selectedRunMonUid = mA.uid;
+        unlockDex(toId);
+        saveGame();
+        showToast(`🌟 조그레스 진화! ${getSpecies(toId).name} 탄생!`);
         if (draftState.active) renderDraftModal();
         renderAll();
     }
@@ -2262,19 +2290,17 @@
             state.run.bag.revive_disk -= 1;
             showToast(`🌟 ${sp.name} 부활 완료!`);
         } else if (itemId === 'exp_chip') {
-            if (m.lv >= MAX_LV) { showToast('이미 최대 레벨입니다.'); return; }
-            m.lv = Math.min(MAX_LV, m.lv + 2);
+            m.lv = Math.max(1, Math.floor(Number(m.lv) || 1)) + 2;
             const nst = calcMemberStats(m);
             if (m.hp > 0) m.hp = Math.min(nst.maxHp, m.hp + Math.floor(nst.maxHp * 0.25));
             state.run.bag.exp_chip -= 1;
             showToast(`📘 ${sp.name} Lv.${m.lv} 달성!`);
         } else if (itemId === 'evo_core') {
-            m.lv = Math.min(MAX_LV, m.lv + 5);
-            m.talent = Math.min(MAX_TALENT, (m.talent || 0) + 3);
+            m.lv = Math.max(1, Math.floor(Number(m.lv) || 1)) + 5;
             const nst = calcMemberStats(m);
             if (m.hp > 0) m.hp = nst.maxHp;
             state.run.bag.evo_core -= 1;
-            showToast(`🧬 ${sp.name} Lv.${m.lv} & 재능 ${m.talent}!`);
+            showToast(`🧬 ${sp.name} Lv.${m.lv} 달성 & HP 100% 회복!`);
         }
 
         saveGame();
@@ -2312,7 +2338,7 @@
         const sp = getSpecies(m.speciesId);
         const st = calcMemberStats(m);
         const expNeed = getExpToNext(m.lv);
-        const expPct = m.lv >= MAX_LV ? 100 : Math.min(100, Math.round((m.exp / expNeed) * 100));
+        const expPct = Math.min(100, Math.round((m.exp / expNeed) * 100));
 
         const posBtn = state.run.party.length > 1
             ? `<div class="flex flex-col items-end gap-1 shrink-0">
@@ -2337,7 +2363,7 @@
                     ${renderDigimonVisual(sp, 48)}
                     <div class="min-w-0">
                         <div class="text-xs font-black text-white truncate">${ATTR_INFO[sp.attr].icon} ${sp.name}</div>
-                        <div class="text-[10px] text-cyan-300 font-bold">Lv.${m.lv}/${MAX_LV} · ✨재능 ${m.talent}/${MAX_TALENT}</div>
+                        <div class="text-[10px] text-cyan-300 font-bold">Lv.${m.lv} · ${STAGE_NAME[sp.stage]}</div>
                         <div class="w-28 h-1.5 bg-slate-800 rounded-full overflow-hidden mt-1"><div class="h-full bg-indigo-400" style="width:${expPct}%"></div></div>
                     </div>
                 </div>
@@ -2435,43 +2461,69 @@
     }
 
     function renderPartyTab() {
-        const empty = document.getElementById('party-empty-msg');
-        const wrap = document.getElementById('party-active-wrap');
-        if (!state.run) {
-            empty.classList.remove('hidden');
-            wrap.classList.add('hidden');
-            wrap.classList.remove('flex');
+        const emptyEl = document.getElementById('party-empty-msg');
+        const activeWrap = document.getElementById('party-active-wrap');
+        if (!state.run || !state.run.party || state.run.party.length === 0) {
+            emptyEl.classList.remove('hidden');
+            activeWrap.classList.add('hidden');
+            activeWrap.classList.remove('flex');
             return;
         }
-        empty.classList.add('hidden');
-        wrap.classList.remove('hidden');
-        wrap.classList.add('flex');
+        emptyEl.classList.add('hidden');
+        activeWrap.classList.remove('hidden');
+        activeWrap.classList.add('flex');
         document.getElementById('party-count-badge').textContent = `${state.run.party.length} / 6`;
         document.getElementById('party-jogress-banner').classList.add('hidden');
-        document.getElementById('party-slots-grid').innerHTML = '';
+        document.getElementById('party-slots-grid').parentElement.classList.add('hidden');
         document.getElementById('party-detail-card').innerHTML = buildPartyPanelHTML();
     }
 
     /* =========================================================================
-       11. 디지랩 (디지타마 가챠 + 꾹 눌러서 연속 영구 특훈)
+       11. 디지랩 (디지타마 부화 & 꾹 눌러서 영구 메타 특훈)
        ========================================================================= */
-    function hatchDigitama(count) {
-        if (state.meta.tickets < count) {
+    function hatchDigitama(ticketCost) {
+        if (state.meta.tickets < ticketCost) {
             showToast('디지타마 티켓이 부족합니다!');
             return;
         }
-        state.meta.tickets -= count;
-        const stage1Pool = SPECIES_LIST.filter(s => s.stage === 1 || s.cost <= 4);
-        const results = [];
-        for (let i = 0; i < count; i++) {
-            const pick = stage1Pool[Math.floor(Math.random() * stage1Pool.length)];
-            const isNew = !state.meta.unlockedStarters.includes(pick.id);
-            unlockStarter(pick.id, isNew ? 5 : 10);
-            results.push(`<span class="inline-block px-1.5 py-0.5 rounded bg-slate-900 border ${isNew ? 'border-amber-400 text-amber-300' : 'border-cyan-500/40 text-cyan-200'} mr-1 mb-1">${isNew ? 'NEW! ' : ''}${pick.name} (재능+${isNew ? 5 : 10})</span>`);
+        state.meta.tickets -= ticketCost;
+        let pick;
+
+        if (ticketCost >= 5) {
+            // 티켓 5장: 높은 등급(완전체/궁극체/초궁극체) 디지몬 1마리 확정 부화
+            const roll = Math.random();
+            let targetStage = 3;
+            if (roll < 0.12) targetStage = 5;
+            else if (roll < 0.50) targetStage = 4;
+            const highPool = SPECIES_LIST.filter(s => s.stage === targetStage);
+            const fallbackPool = SPECIES_LIST.filter(s => s.stage >= 3);
+            const pool = highPool.length > 0 ? highPool : fallbackPool;
+            pick = pool[Math.floor(Math.random() * pool.length)];
+        } else {
+            const normalPool = SPECIES_LIST.filter(s => s.stage === 1 || s.cost <= 4);
+            pick = normalPool[Math.floor(Math.random() * normalPool.length)];
         }
+
+        const res = unlockStarter(pick.id);
         saveGame();
+
+        const stageBadge = STAGE_NAME[pick.stage] || '';
+        const statusDesc = res.isNew
+            ? `신규 스타터 해금! (Cost ${res.newCost})`
+            : (res.costReduced
+                ? `중복 획득! 스타터 코스트 감소 → <span class="text-emerald-300 font-bold">Cost ${res.newCost}</span>`
+                : `최소 코스트(1) 달성! 메타 Bit <span class="text-amber-300 font-bold">+🪙${res.refundBit}</span> 환급`);
+
         const resBox = document.getElementById('lab-hatch-result');
-        resBox.innerHTML = `<div class="font-black text-fuchsia-300 mb-1">🥚 부화 결과:</div><div>${results.join('')}</div>`;
+        resBox.innerHTML = `
+            <div class="font-black ${ticketCost >= 5 ? 'text-amber-300' : 'text-fuchsia-300'} mb-1.5">${ticketCost >= 5 ? '👑 고급 부화 결과 (1마리)' : '🥚 일반 부화 결과'}</div>
+            <div class="flex items-center gap-2.5 bg-slate-900/90 border ${res.isNew ? 'border-amber-400' : 'border-emerald-500/40'} rounded-xl p-2">
+                ${renderDigimonVisual(pick, 44)}
+                <div class="min-w-0">
+                    <div class="text-xs font-black text-white">${res.isNew ? '<span class="text-amber-300 mr-1">NEW!</span>' : ''}${pick.name} <span class="text-[10px] text-cyan-300">[${stageBadge}]</span></div>
+                    <div class="text-[10px] text-slate-300 mt-0.5">${statusDesc}</div>
+                </div>
+            </div>`;
         resBox.classList.remove('hidden');
         renderAll();
     }
