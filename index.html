@@ -320,7 +320,7 @@
                         <span class="text-xs font-black text-cyan-300">📖 디지털 도감</span>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <button onclick="openImageListModal()" class="cyber-btn px-2 py-1 rounded-lg bg-slate-800 border border-cyan-500/40 text-cyan-200 text-[10px] font-bold">🖼️ 이미지 ID</button>
-                            <span id="dex-progress-text" class="text-xs font-black text-amber-300">0 / 125</span>
+                            <span id="dex-progress-text" class="text-xs font-black text-amber-300">0 / 126</span>
                         </div>
                     </div>
                     <div class="text-[10px] text-slate-300 bg-slate-950/70 border border-slate-800 rounded-lg px-2.5 py-1.5 flex items-center justify-between">
@@ -453,7 +453,7 @@
     }
 
     /* =========================================================================
-       2. 디지몬 마스터 DB (125종) + 고유 2스킬 + 조그레스
+       2. 디지몬 마스터 DB (126종) + 고유 2스킬 + 조그레스
        ========================================================================= */
     const SPECIES_DB = {};
     const SPECIES_LIST = [];
@@ -498,7 +498,7 @@
     addSp('omegamon_zwart', '오메가몬 즈워트', 5, 'virus', 'knight', '#0f172a', '#e2e8f0', 545, 165, 126, 84, 50, '블랙 그레이 소드', 'aoe', 46, 2.15, 8, [{to:'omegamon_zwart_d',reqLv:62}], '블랙 디지트로이드가 혼입된 흑기사.');
     addSp('omegamon_zwart_d', '오메가몬 즈워트 D', 5, 'virus', 'demon', '#090d16', '#f43f5e', 595, 178, 122, 90, 54, '디피트 블레이드', 'aoe', 50, 2.25, 9, [], '광기에 잠식되어 파괴를 일삼는 즈워트.');
 
-    // 4) 플롯트몬 → 가트몬 → 엔젤우몬/레이디데블몬 → 오파니몬/리리스몬 + 마스테몬!
+    // 4) 플롯트몬 → 가트몬 → 엔젤우몬/레이디데블몬 → 오파니몬/리리스몬 + 마스테몬
     addSp('plotmon', '플롯트몬', 1, 'vaccine', 'beast', '#fef3c7', '#f59e0b', 102, 30, 22, 24, 26, '퍼피 하울링', 'single', 12, 1.44, 3, [{to:'tailmon',reqLv:14}], '성스러운 고리를 품을 잠재력을 지닌 강아지형.');
     addSp('tailmon', '가트몬', 2, 'vaccine', 'beast', '#f8fafc', '#facc15', 175, 56, 40, 38, 30, '고양이 펀치', 'single', 16, 1.68, 4, [{to:'angewomon',reqLv:26},{to:'ladydevimon',reqLv:26}], '작은 체구에 강력한 힘을 숨긴 성수형.');
     addSp('angewomon', '엔젤우몬', 3, 'vaccine', 'angel', '#f8fafc', '#f472b6', 280, 92, 66, 54, 40, '홀리 애로우', 'heal', 28, 0.42, 5, [{to:'ophanimon',reqLv:40}], '여덟 장의 날개를 지닌 자애의 대천사.');
@@ -550,12 +550,12 @@
     addSp('zudomon', '쥬드몬', 3, 'vaccine', 'aqua', '#ea580c', '#94a3b8', 300, 94, 72, 38, 32, '해머 스파크', 'pierce', 26, 1.94, 5, [{to:'vikemon',reqLv:40}], '토르 해머를 휘두르는 바다의 전사.');
     addSp('vikemon', '바이킹몬', 4, 'free', 'aqua', '#cbd5e1', '#38bdf8', 440, 126, 106, 54, 40, '아크틱 블리자드', 'aoe', 38, 1.8, 6, [], '극한의 빙하를 지배하는 해수의 왕.');
 
-    // 8) 테이머즈 계열 (길몬, 레나몬, 테리어몬, 임프몬)
+    // 8) 테이머즈 계열 (길몬 → 그라우몬 → 메갈로그라우몬 → 듀크몬 → 듀크몬 크림슨 모드)
     addSp('guilmon', '길몬', 1, 'virus', 'dragon', '#dc2626', '#facc15', 112, 36, 20, 23, 22, '파이어볼', 'single', 12, 1.5, 3, [{to:'growlmon',reqLv:14}], '디지털 해저드의 각인을 지닌 붉은 공룡.');
-    addSp('growlmon', '그라우몬', 2, 'virus', 'dragon', '#b91c1c', '#f8fafc', 194, 65, 38, 31, 26, '익조스트 플레임', 'single', 18, 1.68, 4, [{to:'wargrowlmon',reqLv:26}], '심홍의 마룡이라 불리는 거대 공룡.');
-    addSp('wargrowlmon', '메갈로그라우몬', 3, 'virus', 'dragon', '#dc2626', '#cbd5e1', 298, 100, 64, 42, 32, '아토믹 블래스터', 'aoe', 28, 1.6, 5, [{to:'gallantmon',reqLv:40},{to:'megidramon',reqLv:40}], '크롬디지조이드 갑옷을 장착한 대마룡.');
-    addSp('gallantmon', '듀크몬', 4, 'virus', 'knight', '#f8fafc', '#dc2626', 425, 134, 98, 68, 42, '로얄 세이버', 'single', 36, 2.22, 6, [{to:'gallantmon_cm',reqLv:56}], '바이러스종이면서 세계를 지키는 로얄 나이츠.');
-    addSp('gallantmon_cm', '듀크몬 크림슨 모드', 5, 'vaccine', 'knight', '#dc2626', '#f8fafc', 550, 168, 124, 86, 50, '쿠오 바디스', 'aoe', 46, 2.18, 8, [], '진홍빛 날개를 펼친 듀크몬의 궁극 해방 형태.');
+    addSp('growlmon', '그라우몬', 2, 'virus', 'dragon', '#b91c1c', '#f8fafc', 194, 65, 38, 31, 26, '익조스트 플레임', 'single', 18, 1.68, 4, [{to:'megalogrowlmon',reqLv:26}], '심홍의 마룡이라 불리는 거대 공룡.');
+    addSp('megalogrowlmon', '메갈로그라우몬', 3, 'virus', 'dragon', '#dc2626', '#cbd5e1', 298, 100, 64, 42, 32, '아토믹 블래스터', 'aoe', 28, 1.6, 5, [{to:'dukemon',reqLv:40},{to:'megidramon',reqLv:40}], '크롬디지조이드 갑옷을 장착한 대마룡.');
+    addSp('dukemon', '듀크몬', 4, 'virus', 'knight', '#f8fafc', '#dc2626', 425, 134, 98, 68, 42, '로얄 세이버', 'single', 36, 2.22, 6, [{to:'dukemon_cm',reqLv:56}], '바이러스종이면서 세계를 지키는 로얄 나이츠.');
+    addSp('dukemon_cm', '듀크몬 크림슨 모드', 5, 'vaccine', 'knight', '#dc2626', '#f8fafc', 550, 168, 124, 86, 50, '쿠오 바디스', 'aoe', 46, 2.18, 8, [], '진홍빛 날개를 펼친 듀크몬의 궁극 해방 형태.');
     addSp('megidramon', '메기드라몬', 4, 'virus', 'dragon', '#991b1b', '#f97316', 430, 142, 86, 66, 40, '메기도 플레임', 'aoe', 38, 1.88, 7, [], '존재만으로 디지털 월드를 붕괴시키는 4대룡.');
 
     addSp('renamon', '레나몬', 1, 'data', 'beast', '#facc15', '#f8fafc', 98, 34, 18, 28, 24, '다이아몬드 스톰', 'aoe', 14, 1.32, 3, [{to:'kyubimon',reqLv:14}], '냉철하고 민첩한 여우형 디지몬.');
@@ -598,7 +598,7 @@
     addSp('alphamon', '알파몬', 4, 'vaccine', 'knight', '#0f172a', '#facc15', 435, 138, 102, 72, 46, '성검 그레이달파', 'pierce', 38, 2.24, 7, [{to:'alphamon_ouryuken',reqLv:58}], '공백의 자리를 지키는 로얄 나이츠의 억제력.');
     addSp('alphamon_ouryuken', '알파몬 왕룡검', 5, 'vaccine', 'knight', '#0f172a', '#fbbf24', 575, 174, 134, 88, 54, '궁극전인 왕룡검', 'aoe', 48, 2.24, 9, [], '왕룡몬이 변한 대검을 든 절대적 성기사.');
 
-    // 11) 로얄 나이츠 보강 (로드나이트몬, 다이나스몬, 슬레이프몬, 두프트몬, 크레니엄몬, 간쿠몬)
+    // 11) 로얄 나이츠 보강
     addSp('lordknightmon', '로드나이트몬', 4, 'virus', 'knight', '#db2777', '#f8fafc', 398, 132, 88, 76, 44, '스파이럴 마스커레이드', 'aoe', 38, 1.82, 6, [], '아름다움을 정의로 삼는 로얄 나이츠.');
     addSp('dynasmon', '다이나스몬', 4, 'data', 'dragon', '#f8fafc', '#7c3aed', 425, 134, 96, 66, 42, '드래곤즈 로어', 'aoe', 38, 1.84, 6, [], '비룡의 힘을 품은 충성스러운 로얄 나이츠.');
     addSp('sleipmon', '슬레이프몬', 4, 'vaccine', 'beast', '#dc2626', '#facc15', 435, 126, 106, 74, 44, '비프로스트', 'pierce', 36, 2.16, 6, [], '레드 디지조이드 갑옷을 입은 6족 성기사.');
@@ -641,7 +641,7 @@
     addSp('dianamon', '디아나몬', 4, 'data', 'angel', '#6366f1', '#38bdf8', 415, 132, 92, 74, 48, '애로우 오브 아르테미스', 'pierce', 36, 2.2, 6, [], '올림푸스 12신 중 달과 얼음을 관장하는 여신.');
     addSp('gracenovamon', '그레이스노바몬', 5, 'vaccine', 'angel', '#38bdf8', '#facc15', 590, 176, 136, 90, 56, '칼립소 아크', 'aoe', 50, 2.26, 9, [], '아폴로몬과 디아나몬이 융합한 은하급 초궁극체.');
 
-    // 15) 최종 보스급 재앙 디지몬 (디아블로몬/아마게몬, 밀레니엄몬/지드밀레니엄몬, 아포칼리몬)
+    // 15) 최종 보스급 재앙 디지몬 (디아블로몬/아마게몬, 밀레니엄몬 → 문밀레니엄몬 → 지드밀레니엄몬, 아포칼리몬)
     addSp('keramon', '케라몬', 1, 'free', 'bug', '#6366f1', '#ec4899', 102, 36, 18, 26, 24, '크레이지 기글', 'single', 12, 1.5, 3, [{to:'chrysalimon',reqLv:14}], '네트워크 데이터를 집어삼키는 정체불명체.');
     addSp('chrysalimon', '크리사리몬', 2, 'free', 'bug', '#4f46e5', '#a855f7', 186, 62, 42, 32, 28, '데이터 크러셔', 'single', 18, 1.68, 4, [{to:'infermon',reqLv:26}], '단단한 번데기 껍질로 진화를 준비한다.');
     addSp('infermon', '인페르몬', 3, 'free', 'bug', '#3730a3', '#f43f5e', 284, 100, 62, 54, 34, '헬즈 그레네이드', 'aoe', 28, 1.62, 5, [{to:'diaboromon',reqLv:40}], '네트워크를 초고속으로 침식하는 거미형.');
@@ -649,7 +649,8 @@
     addSp('armageddemon', '아마게몬', 5, 'free', 'bug', '#1e1b4b', '#f97316', 585, 174, 134, 82, 52, '얼티밋 플레어', 'aoe', 48, 2.24, 9, [], '수백만 디아블로몬이 융합한 파멸의 초궁극체.');
 
     addSp('kimeramon', '키메라몬', 3, 'data', 'dragon', '#64748b', '#a855f7', 310, 104, 68, 48, 36, '히트 바이퍼', 'aoe', 28, 1.64, 5, [{to:'millenniummon',reqLv:42}], '수많은 디지몬의 파츠가 합성된 합성형.');
-    addSp('millenniummon', '밀레니엄몬', 4, 'virus', 'dragon', '#4c1d95', '#f43f5e', 450, 142, 100, 68, 46, '타임 언리미티드', 'aoe', 40, 1.88, 7, [{to:'zeedmillenniummon',reqLv:60}], '시공을 뒤틀어버리는 최강의 암흑 합성체.');
+    addSp('millenniummon', '밀레니엄몬', 4, 'virus', 'dragon', '#4c1d95', '#f43f5e', 450, 142, 100, 68, 46, '타임 언리미티드', 'aoe', 40, 1.88, 7, [{to:'moonmillenniummon',reqLv:52}], '시공을 뒤틀어버리는 최강의 암흑 합성체.');
+    addSp('moonmillenniummon', '문밀레니엄몬', 5, 'virus', 'demon', '#312e81', '#a855f7', 540, 164, 122, 82, 52, '데스 크리스탈', 'aoe', 46, 2.16, 8, [{to:'zeedmillenniummon',reqLv:64}], '밀레니엄몬의 정신체가 수정 속에 깃든 어둠의 분신.');
     addSp('zeedmillenniummon', '지드밀레니엄몬', 5, 'virus', 'dragon', '#3b0764', '#f43f5e', 630, 184, 142, 92, 58, '타임 디스트로이어', 'aoe', 52, 2.32, 10, [], '모든 시공간을 붕괴시키는 진 최종 보스급 초궁극체.');
     addSp('apocalymon', '아포칼리몬', 5, 'free', 'demon', '#1e293b', '#ef4444', 610, 178, 138, 86, 56, '그랑 데스 빅뱅', 'aoe', 50, 2.28, 9, [], '진화에서 도태된 자들의 원념이 뭉친 종말의 화신.');
 
@@ -669,8 +670,8 @@
         imperialdramon_pm: { name: '기가 데스(성광)', type: 'pierce', sp: 44, mult: 2.34 },
         wargreymon:        { name: '브레이브 토네이도', type: 'pierce', sp: 34, mult: 2.15 },
         metalgarurumon:    { name: '그레이스 크로스', type: 'single', sp: 32, mult: 2.18 },
-        gallantmon:        { name: '파이널 엘리시온', type: 'aoe', sp: 38, mult: 1.82 },
-        gallantmon_cm:     { name: '인빈시블 소드', type: 'pierce', sp: 42, mult: 2.28 },
+        dukemon:           { name: '파이널 엘리시온', type: 'aoe', sp: 38, mult: 1.82 },
+        dukemon_cm:        { name: '인빈시블 소드', type: 'pierce', sp: 42, mult: 2.28 },
         beelzemon:         { name: '다크니스 클로', type: 'drain', sp: 34, mult: 2.08 },
         beelzemon_bm:      { name: '데스 슬링거', type: 'pierce', sp: 42, mult: 2.28 },
         alphamon:          { name: '디지털라이즈 오브 소울', type: 'aoe', sp: 38, mult: 1.84 },
@@ -681,6 +682,7 @@
         gracenovamon:      { name: '멜트다운 노바', type: 'pierce', sp: 46, mult: 2.34 },
         lucemon_sm:        { name: '디바인 어톤먼트', type: 'drain', sp: 44, mult: 2.24 },
         apocalymon:        { name: '다크니스 존', type: 'drain', sp: 44, mult: 2.26 },
+        moonmillenniummon: { name: '디멘션 디스트로이어', type: 'pierce', sp: 42, mult: 2.26 },
         zeedmillenniummon: { name: '크로노 패러독스', type: 'pierce', sp: 48, mult: 2.4 }
     };
 
@@ -715,10 +717,10 @@
     const BIOMES = [
         { name: '파일 섬 초원', pool: ['agumon','gabumon','patamon','tentomon','biyomon','palmon','gomamon','plotmon','veemon','wormmon'], bosses: ['greymon','garurumon','angemon','kabuterimon','tailmon'] },
         { name: '무한의 산맥', pool: ['greymon','garurumon','birdramon','togemon','ikkakumon','xvmon','stingmon','growlmon','kyubimon','gargomon'], bosses: ['devimon','wizardmon','blackgreymon','dorugamon','baohackmon'] },
-        { name: '서버 사막', pool: ['metalgreymon','weregarurumon','garudamon','lillymon','zudomon','atlurkabuterimon','aeroveedramon','rapidmon','taomon','wargrowlmon'], bosses: ['skullgreymon','myotismon','kimeramon','paildramon','holyangemon'] },
+        { name: '서버 사막', pool: ['metalgreymon','weregarurumon','garudamon','lillymon','zudomon','atlurkabuterimon','aeroveedramon','rapidmon','taomon','megalogrowlmon'], bosses: ['skullgreymon','myotismon','kimeramon','paildramon','holyangemon'] },
         { name: '네트워크 심층', pool: ['keramon','chrysalimon','infermon','blackweregarurumon','metalgreymon_v','neodevimon','baalmon','jewelbeemon','saviorhackmon','dorugreymon'], bosses: ['diaboromon','ladydevimon','angewomon','venommyotismon','piedmon'] },
-        { name: '로얄 나이츠 성역', pool: ['ulforceveedramon','magnamon','lordknightmon','dynasmon','sleipmon','duftmon','craniamon','gankoomon','gallantmon','jesmon'], bosses: ['alphamon','omegamon','imperialdramon_fm','gallantmon_cm','alphamon_ouryuken'] },
-        { name: '다크 에어리어', pool: ['lilithmon','barbamon','leviamon','belphemon_rm','beelzemon','megidramon','blackwargreymon','metalgarurumon_b','grankuwagamon','lucemon_fm'], bosses: ['beelzemon_bm','omegamon_zwart','millenniummon','lucemon_sm','omegamon_zwart_d'] },
+        { name: '로얄 나이츠 성역', pool: ['ulforceveedramon','magnamon','lordknightmon','dynasmon','sleipmon','duftmon','craniamon','gankoomon','dukemon','jesmon'], bosses: ['alphamon','omegamon','imperialdramon_fm','dukemon_cm','alphamon_ouryuken'] },
+        { name: '다크 에어리어', pool: ['lilithmon','barbamon','leviamon','belphemon_rm','beelzemon','megidramon','blackwargreymon','metalgarurumon_b','grankuwagamon','lucemon_fm'], bosses: ['beelzemon_bm','omegamon_zwart','millenniummon','moonmillenniummon','lucemon_sm','omegamon_zwart_d'] },
         { name: '올림푸스 신전', pool: ['coronamon','lunamon','firamon','lekismon','flaremon','crescemon','agnimon','wolfmon','vritramon','garmmon'], bosses: ['apollomon','dianamon','ophanimon','seraphimon','kaisergreymon','magnagarurumon'] },
         { name: '창세와 종말', pool: ['imperialdramon_dm','imperialdramon_fm','shinegreymon','miragegaogamon','siriusmon','wargreymon','metalgarurumon','rosemon','hououmon','vikemon'], bosses: ['mastemon','omegamon_mm','susanoomon','gracenovamon','imperialdramon_pm','shinegreymon_bm','jesmon_gx','armageddemon'] }
     ];
@@ -734,7 +736,7 @@
         200: {
             title: '200W 진 최종 보스 — 시공의 파괴자',
             biome: '시공의 끝 (200W TRUE FINAL)',
-            enemies: ['omegamon_zwart_d', 'zeedmillenniummon', 'armageddemon'],
+            enemies: ['moonmillenniummon', 'zeedmillenniummon', 'armageddemon'],
             bossIdx: 1
         }
     };
@@ -743,7 +745,7 @@
         { title: '무한 심연 최종 보스 — 마왕의 옥좌', biome: '다크 에어리어 최심부 (FINAL)', enemies: ['lilithmon', 'lucemon_sm', 'beelzemon_bm'], bossIdx: 1 },
         { title: '무한 심연 최종 보스 — 성기사의 심판', biome: '로얄 나이츠 성소 (FINAL)', enemies: ['alphamon_ouryuken', 'jesmon_gx', 'omegamon_mm'], bossIdx: 1 },
         { title: '무한 심연 최종 보스 — 창세의 신역', biome: '은하의 끝 (FINAL)', enemies: ['susanoomon', 'gracenovamon', 'imperialdramon_pm'], bossIdx: 1 },
-        { title: '무한 심연 최종 보스 — 시공 붕괴', biome: '시공의 끝 (FINAL)', enemies: ['apocalymon', 'zeedmillenniummon', 'armageddemon'], bossIdx: 1 }
+        { title: '무한 심연 최종 보스 — 시공 붕괴', biome: '시공의 끝 (FINAL)', enemies: ['moonmillenniummon', 'zeedmillenniummon', 'armageddemon'], bossIdx: 1 }
     ];
 
     const RUN_ITEMS_DB = {
@@ -759,8 +761,29 @@
     }
 
     /* =========================================================================
-       3. 커스텀 이미지 자동 로드 + SVG 대체 렌더러
+       3. 커스텀 이미지 자동 로드 + 다중 파일명 Fallback + SVG 대체 렌더러
        ========================================================================= */
+    const IMAGE_FALLBACKS = {
+        growlmon: ['growmon'],
+        megalogrowlmon: ['wargrowlmon', 'megalogrowmon'],
+        dukemon: ['gallantmon'],
+        dukemon_cm: ['gallantmon_cm', 'dukemon_crimson'],
+        imperialdramon_dm: ['imperialdramon'],
+        moonmillenniummon: ['moon_millenniummon']
+    };
+
+    function handleDigimonImgError(imgEl) {
+        const list = (imgEl.dataset.fb || '').split(',').filter(Boolean);
+        const idx = parseInt(imgEl.dataset.fbIdx || '0', 10);
+        if (idx < list.length) {
+            imgEl.dataset.fbIdx = String(idx + 1);
+            imgEl.src = `./images/${list[idx]}.png`;
+        } else {
+            imgEl.style.display = 'none';
+            if (imgEl.nextElementSibling) imgEl.nextElementSibling.style.display = 'block';
+        }
+    }
+
     function getDigimonSVG(id) {
         const d = getSpecies(id);
         const c1 = d.c1 || '#38bdf8';
@@ -784,11 +807,9 @@
     function renderDigimonVisual(species, size) {
         const d = typeof species === 'string' ? getSpecies(species) : (species || getSpecies('agumon'));
         const style = size ? `width:${size}px;height:${size}px;` : 'width:100%;height:100%;';
-        const fallbackAttr = d.id === 'imperialdramon_dm'
-            ? `onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='./images/imperialdramon.png';}else{this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';}"`
-            : `onerror="this.style.display='none';if(this.nextElementSibling)this.nextElementSibling.style.display='block';"`;
+        const fbList = (IMAGE_FALLBACKS[d.id] || []).join(',');
         return `<div class="relative flex items-center justify-center shrink-0" style="${style}">
-            <img src="./images/${d.id}.png" alt="${d.name}" class="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.75)]" ${fallbackAttr} />
+            <img src="./images/${d.id}.png" data-fb="${fbList}" data-fb-idx="0" alt="${d.name}" class="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.75)]" onerror="handleDigimonImgError(this)" />
             <div class="w-full h-full" style="display:none;">${getDigimonSVG(d.id)}</div>
         </div>`;
     }
@@ -875,7 +896,7 @@
         const lvScale = 1 + (lv - 1) * 0.135;
         const maxHp = Math.floor(sp.hp * lvScale * (1 + talent * 0.01) * (1 + tr.hp * 0.04) * dexMult * (1 + (buffs.hpPct || 0) / 100));
         const atk   = Math.floor(sp.atk * lvScale * (1 + talent * 0.01) * (1 + tr.atk * 0.04) * dexMult * (1 + (buffs.atkPct || 0) / 100));
-        const def   = Math.floor(sp.def * lvScale * (1 + talent * 0.008) * (1 + tr.def * 0.04) * (1 + (buffs.defPct || 0) / 100));
+        const def   = Math.floor(sp.def * lvScale * (1 + talent * 0.008) * (1 + tr.def * 0.04) * dexMult * (1 + (buffs.defPct || 0) / 100));
         const spd   = Math.floor(sp.spd * (1 + (lv - 1) * 0.045) * (1 + talent * 0.004) * (1 + tr.spd * 0.03) * (1 + (buffs.spdPct || 0) / 100));
         const maxSp = Math.floor(sp.sp + (lv - 1) * 0.8);
         const crit  = Math.min(50, 8 + Math.floor(talent * 0.15));
@@ -950,7 +971,13 @@
             if (!raw) return;
             const parsed = JSON.parse(raw);
             if (!parsed || typeof parsed !== 'object') return;
-            const migrateId = (id) => id === 'imperialdramon' ? 'imperialdramon_fm' : id;
+            const ID_MIGRATE_MAP = {
+                imperialdramon: 'imperialdramon_fm',
+                wargrowlmon: 'megalogrowlmon',
+                gallantmon: 'dukemon',
+                gallantmon_cm: 'dukemon_cm'
+            };
+            const migrateId = (id) => ID_MIGRATE_MAP[id] || id;
 
             if (parsed.meta) {
                 state.meta = Object.assign(state.meta, parsed.meta);
@@ -962,14 +989,19 @@
                 state.meta.dexOwned = Array.isArray(parsed.meta.dexOwned)
                     ? [...new Set(parsed.meta.dexOwned.map(migrateId))].filter(id => !!SPECIES_DB[id])
                     : [...DEFAULT_STARTERS];
-                if (state.meta.starterTalent && state.meta.starterTalent.imperialdramon) {
-                    state.meta.starterTalent.imperialdramon_fm = Math.max(state.meta.starterTalent.imperialdramon_fm || 0, state.meta.starterTalent.imperialdramon);
-                    delete state.meta.starterTalent.imperialdramon;
+                if (state.meta.starterTalent) {
+                    Object.keys(ID_MIGRATE_MAP).forEach(oldId => {
+                        const newId = ID_MIGRATE_MAP[oldId];
+                        if (state.meta.starterTalent[oldId] !== undefined) {
+                            state.meta.starterTalent[newId] = Math.max(state.meta.starterTalent[newId] || 0, state.meta.starterTalent[oldId]);
+                            delete state.meta.starterTalent[oldId];
+                        }
+                    });
                 }
             }
 
             if (parsed.run && Array.isArray(parsed.run.party) && parsed.run.party.length > 0) {
-                parsed.run.party.forEach(m => { if (m && m.speciesId === 'imperialdramon') m.speciesId = 'imperialdramon_fm'; });
+                parsed.run.party.forEach(m => { if (m && m.speciesId) m.speciesId = migrateId(m.speciesId); });
                 parsed.run.party = parsed.run.party.filter(m => m && SPECIES_DB[m.speciesId]);
                 if (parsed.run.party.length > 0) {
                     state.run = Object.assign({
@@ -1107,7 +1139,6 @@
        6. 전투 시스템 (100W/200W 최종 보스, 우측 자동 타겟, 전투 시작 SP 100%, 2스킬)
        ========================================================================= */
     function getWaveConfig(w) {
-        // 100스테이지 단위 최종 보스전!
         if (w % 100 === 0) {
             if (FINAL_BOSS_WAVES[w]) {
                 return Object.assign({ isFinal: true, isBoss: true }, FINAL_BOSS_WAVES[w]);
@@ -1164,13 +1195,11 @@
         repairRunPartyUids();
         const w = state.run.wave;
 
-        // 전투 시작 시 체력은 유지하되, 파티 전원(출격+벤치) SP 100% 회복
         state.run.party.forEach(m => {
             const st = calcMemberStats(m);
             m.sp = st.maxSp;
         });
 
-        // 출격 3슬롯에 생존자가 없다면 벤치 생존자를 앞으로 당겨 배치
         for (let s = 0; s < Math.min(3, state.run.party.length); s++) {
             if (state.run.party[s].hp <= 0) {
                 const benchIdx = state.run.party.findIndex((m, i) => i >= 3 && m.hp > 0);
@@ -1186,7 +1215,6 @@
         battle.isFinalBossWave = !!cfg.isFinal;
         battle.finalBossTitle = cfg.title;
 
-        // 중·후반(W7+) 점진적 난이도 상승 + 100W/200W 최종 보스 전용 스케일링
         const effectiveLv = Math.floor(3 + w * 0.92 + Math.max(0, w - 10) * 0.12);
         const enemyLv = Math.min(MAX_LV, effectiveLv);
         const overScale = effectiveLv > MAX_LV ? 1 + (effectiveLv - MAX_LV) * 0.025 : 1;
@@ -1327,7 +1355,6 @@
         if (unit.side === 'ally' && unit.ref) unit.ref._guard = false;
         if (unit.side === 'enemy') unit.guard = false;
 
-        // 중요: renderCombatUI() 호출 전에 busy 상태를 확정해 다음 아군 턴 버튼 잠김 방지
         battle.busy = (unit.side === 'enemy');
         const tgt = ensureValidEnemyTarget();
         renderCombatUI();
@@ -1380,7 +1407,7 @@
 
     function calcScanChance(enemy) {
         if (!enemy || !enemy.alive) return 0;
-        if (enemy.isFinalBoss) return 0; // 100W/200W 최종 보스는 포획 불가
+        if (enemy.isFinalBoss) return 0;
         const hpRatio = enemy.hp / enemy.maxHp;
         const stagePenalty = (getSpecies(enemy.speciesId).stage - 1) * 8;
         const bossPenalty = enemy.isBoss ? 18 : 0;
@@ -1462,7 +1489,6 @@
             else actor.sp = Math.min(actor.maxSp, actor.sp + 10);
         }
 
-        // 회복 스킬
         if (isSkill && usedSkill && usedSkill.type === 'heal') {
             const team = actor.side === 'ally' ? getActiveAllies().filter(u => u.alive) : battle.enemies.filter(u => u.alive);
             team.forEach(t => {
@@ -1481,7 +1507,6 @@
             return;
         }
 
-        // 공격/스킬 타겟 선정
         const aliveOpps = actor.side === 'ally'
             ? battle.enemies.filter(u => u.alive)
             : getActiveAllies().filter(u => u.alive);
@@ -1506,7 +1531,6 @@
             }
         }
 
-        // 시전 애니메이션
         const actorCard = document.getElementById(`${actor.side}-card-${actor.idx}`);
         if (actorCard) {
             const cls = actor.side === 'ally' ? 'anim-lunge-up' : 'anim-lunge-down';
@@ -1543,7 +1567,6 @@
                 }
             });
 
-            // 흡수(drain) 회복
             if (isSkill && usedSkill && usedSkill.type === 'drain' && totalDmg > 0) {
                 const heal = Math.max(4, Math.floor(totalDmg * 0.45));
                 if (actor.side === 'ally' && actor.ref && actor.ref.hp > 0) {
@@ -1561,7 +1584,6 @@
             setCombatLog(`<span class="font-bold">${actor.name}</span>의 ${actName}! 총 <span class="text-amber-300 font-bold">${totalDmg}</span> 피해!`);
             renderCombatUI();
 
-            // 아군 1마리라도 쓰러졌고 벤치에 생존자가 있으면 즉시 교체 투입
             if (anyAllyKO && state.run) {
                 const benchAlive = state.run.party.slice(3).filter(m => m.hp > 0);
                 if (benchAlive.length > 0) {
@@ -1722,7 +1744,6 @@
         const tgt = ensureValidEnemyTarget();
         document.getElementById('cbt-target-hint').textContent = tgt ? `🎯 ${tgt.name}` : '';
 
-        // 적군 렌더링
         const enemyWrap = document.getElementById('combat-enemies');
         enemyWrap.innerHTML = battle.enemies.map((e, idx) => {
             const isTgt = (idx === battle.selectedEnemyIdx && e.alive);
@@ -1744,7 +1765,6 @@
             </div>`;
         }).join('');
 
-        // 아군 렌더링
         const allies = getActiveAllies();
         const allyWrap = document.getElementById('combat-allies');
         allyWrap.innerHTML = [0, 1, 2].map(idx => {
@@ -1769,7 +1789,6 @@
             </div>`;
         }).join('');
 
-        // 벤치 미니 바
         const bench = state.run.party.slice(3);
         document.getElementById('combat-bench-slots').innerHTML = [0, 1, 2].map(i => {
             const m = bench[i];
@@ -1786,7 +1805,6 @@
             </button>`;
         }).join('');
 
-        // 턴 배너 및 커맨드 버튼 갱신
         const cur = battle.currentUnit;
         const isMyTurn = battle.active && !battle.busy && cur && cur.side === 'ally';
         document.getElementById('cbt-turn-banner').textContent = isMyTurn ? `⚡ ${cur.name} 행동 대기` : (cur ? `⏳ ${cur.name} 행동 중...` : '대기 중');
@@ -1851,7 +1869,6 @@
             gainExp(m, m.hp > 0 ? expBase : Math.floor(expBase * 0.5));
         });
 
-        // 클래식 200웨이브 최종 제패 처리!
         if (state.run.mode === 'classic' && w >= MAX_CLASSIC_WAVE) {
             state.meta.classicCleared = true;
             state.meta.bit += 2000;
@@ -1928,7 +1945,6 @@
         saveGame();
         showToast(`🎁 ${card.title} 획득!`);
 
-        // 자동출격 옵션이 켜져 있고 진화 가능 디지몬이 없다면 바로 출격
         if (state.meta.autoNextWave && !hasAnyEvolutionAvailable()) {
             proceedNextWave();
             return;
@@ -2417,7 +2433,6 @@
         return true;
     }
 
-    // 꾹 눌러서 연속 특훈 (점진적 가속)
     let holdState = { active: false, key: null, timer: null, count: 0, btnEl: null };
 
     function startHoldTrain(e, key, btnEl) {
@@ -2523,12 +2538,13 @@
         const sp = getSpecies(id);
         const at = ATTR_INFO[sp.attr];
         const evoStr = sp.evos.length > 0 ? sp.evos.map(e => `${getSpecies(e.to).name}(Lv.${e.reqLv})`).join(', ') : '최종 형태';
+        const fbInfo = IMAGE_FALLBACKS[sp.id] ? ` (대체: ${IMAGE_FALLBACKS[sp.id].map(x => x + '.png').join(', ')})` : '';
         showModal(
             `${at.icon} ${sp.name} (${STAGE_NAME[sp.stage]})`,
             `<div class="flex items-center gap-3 mb-3">
                 ${renderDigimonVisual(sp, 64)}
                 <div>
-                    <div class="text-xs font-bold text-cyan-300">ID: ${sp.id}.png</div>
+                    <div class="text-xs font-bold text-cyan-300">ID: ${sp.id}.png${fbInfo}</div>
                     <div class="text-[11px] text-slate-300 mt-0.5">${sp.desc}</div>
                 </div>
             </div>
@@ -2561,7 +2577,7 @@
     function copyImageListText() {
         const text = SPECIES_LIST.map(s => `${s.name}\timages/${s.id}.png`).join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(text).then(() => showToast('📋 125종 이미지 파일명 복사 완료!')).catch(() => showToast('복사 권한이 필요합니다.'));
+            navigator.clipboard.writeText(text).then(() => showToast(`📋 ${SPECIES_LIST.length}종 이미지 파일명 복사 완료!`)).catch(() => showToast('복사 권한이 필요합니다.'));
         } else {
             showToast('이 브라우저에서는 자동 복사가 지원되지 않습니다.');
         }
@@ -2606,7 +2622,6 @@
         document.getElementById('nav-party-evo-dot').classList.toggle('hidden', !hasAnyEvolutionAvailable());
         document.getElementById('nav-lab-dot').classList.toggle('hidden', state.meta.tickets <= 0);
 
-        // 런 로비 vs 전투 전환
         const lobby = document.getElementById('run-lobby');
         const combat = document.getElementById('run-combat');
         if (state.run) {
@@ -2679,6 +2694,7 @@
     }
 
     // 전역 바인딩
+    window.handleDigimonImgError = handleDigimonImgError;
     window.setRunMode = setRunMode;
     window.toggleStarterPick = toggleStarterPick;
     window.startNewRun = startNewRun;
