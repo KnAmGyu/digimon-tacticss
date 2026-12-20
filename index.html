@@ -179,13 +179,51 @@
             25% { opacity: 0.34; }
             100% { opacity: 0; }
         }
+        @keyframes arenaDim {
+            0% { opacity: 0; }
+            18% { opacity: 1; }
+            78% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+        @keyframes cutinSlide {
+            0% { opacity: 0; transform: translate(-50%, -50%) translateX(-45px) skewX(-10deg) scale(0.92); }
+            16% { opacity: 1; transform: translate(-50%, -50%) translateX(0px) skewX(-10deg) scale(1.02); }
+            82% { opacity: 1; transform: translate(-50%, -50%) translateX(4px) skewX(-10deg) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -50%) translateX(50px) skewX(-10deg) scale(0.95); }
+        }
+        @keyframes arenaShakeHeavy {
+            0%, 100% { transform: translate(0, 0); }
+            15% { transform: translate(-7px, 4px); }
+            30% { transform: translate(7px, -4px); }
+            45% { transform: translate(-6px, -3px); }
+            60% { transform: translate(6px, 3px); }
+            75% { transform: translate(-3px, 2px); }
+        }
         .anim-idle { animation: floatIdle 2.5s ease-in-out infinite; }
         .anim-hit { animation: hitShake 0.36s ease-in-out; }
         .anim-lunge-up { animation: lungeUp 0.32s ease-out; }
         .anim-lunge-down { animation: lungeDown 0.32s ease-out; }
         .anim-pulse-gold { animation: pulseGold 1.8s ease-in-out infinite; }
         .anim-arena-shake { animation: arenaShake 0.32s ease-in-out; }
+        .anim-arena-shake-heavy { animation: arenaShakeHeavy 0.38s ease-in-out; }
         .anim-skill-cast { animation: skillCastGlow 0.42s ease-out; }
+        .fx-arena-dim {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at 50% 50%, rgba(2, 6, 23, 0.35) 0%, rgba(2, 6, 23, 0.72) 100%);
+            pointer-events: none;
+            z-index: 24;
+            animation: arenaDim 0.68s ease-out forwards;
+        }
+        .fx-cutin-strip {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            width: 94%;
+            pointer-events: none;
+            z-index: 46;
+            animation: cutinSlide 0.68s cubic-bezier(0.2, 0.85, 0.3, 1) forwards;
+        }
         .fx-overlay-item {
             position: absolute;
             left: 50%;
@@ -398,14 +436,17 @@
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span class="text-[11px] font-black text-amber-300 bg-slate-900 px-2 py-0.5 rounded-lg border border-amber-500/30">🪙<span id="cbt-run-bit">0</span></span>
                             <span class="text-[11px] font-black text-cyan-300 bg-slate-900 px-2 py-0.5 rounded-lg border border-cyan-500/30">📡<span id="cbt-scanners">0</span></span>
+                            <button id="btn-sfx-toggle" onclick="toggleSfx()" title="효과음 ON/OFF" class="cyber-btn px-1.5 py-0.5 rounded-lg bg-slate-900 border border-cyan-500/35 text-[10px] font-bold text-cyan-300">🔊</button>
                             <button onclick="confirmGiveUpRun()" class="cyber-btn px-2 py-0.5 rounded-lg bg-rose-950/70 border border-rose-500/40 text-[10px] font-bold text-rose-300">포기</button>
                         </div>
                     </div>
 
                     <!-- 전투 아레나 -->
                     <div id="combat-arena" class="arena-grid rounded-2xl border border-cyan-500/25 p-2 flex-1 min-h-[250px] flex flex-col justify-between relative overflow-hidden">
-                        <!-- 스킬/타격 이펙트 오버레이 -->
-                        <div id="combat-fx-layer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
+                        <!-- Canvas 2D 실시간 발광 파티클 VFX 레이어 -->
+                        <canvas id="combat-vfx-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-30"></canvas>
+                        <!-- 스킬 컷인 / 암전 오버레이 -->
+                        <div id="combat-fx-layer" class="pointer-events-none absolute inset-0 z-35 overflow-hidden"></div>
                         <!-- 적군 3슬롯 -->
                         <div id="combat-enemies" class="grid grid-cols-3 gap-1.5 z-10"></div>
 
@@ -1834,22 +1875,23 @@
         if (isSkill && usedSkill && usedSkill.type === 'heal') {
             const healTheme = getSkillTheme(usedSkill, sp);
             triggerSkillCastFX(actor, usedSkill, healTheme);
+            SFX.play('heal');
             const team = actor.side === 'ally' ? getActiveAllies().filter(u => u.alive) : battle.enemies.filter(u => u.alive);
             team.forEach(t => {
                 const healAmt = Math.max(10, Math.floor(t.maxHp * usedSkill.mult));
                 if (t.side === 'ally' && t.ref) {
                     t.ref.hp = Math.min(t.maxHp, t.ref.hp + healAmt);
-                    spawnThematicImpact(`ally-card-${t.idx}`, 'heal', usedSkill);
+                    VFX.playImpact(`ally-card-${t.idx}`, 'heal', false);
                     spawnCombatPopup(`ally-card-${t.idx}`, `+${healAmt}`, 'text-emerald-300', true);
                 } else {
                     t.hp = Math.min(t.maxHp, t.hp + healAmt);
-                    spawnThematicImpact(`enemy-card-${t.idx}`, 'heal', usedSkill);
+                    VFX.playImpact(`enemy-card-${t.idx}`, 'heal', false);
                     spawnCombatPopup(`enemy-card-${t.idx}`, `+${healAmt}`, 'text-emerald-300', true);
                 }
             });
             setCombatLog(`💚 <span class="font-bold text-emerald-300">${actor.name}</span>의 ${usedSkill.name}! 아군 체력 회복!`);
             renderCombatUI();
-            setTimeout(() => nextTurn(), 600);
+            setTimeout(() => nextTurn(), 650);
             return;
         }
 
@@ -1889,17 +1931,20 @@
         const skillTheme = (isSkill && usedSkill) ? getSkillTheme(usedSkill, sp) : null;
         if (isSkill && usedSkill) {
             triggerSkillCastFX(actor, usedSkill, skillTheme);
-            spawnSkillTravelFX(actorCardId, targets, skillTheme, usedSkill);
+            SFX.play(skillTheme);
+            VFX.playSkillTravel(actorCardId, targets, skillTheme, usedSkill);
         }
 
         let totalDmg = 0;
         let anyAllyKO = false;
-        const impactDelay = isSkill ? 260 : 130;
+        const impactDelay = isSkill ? 280 : 120;
 
         setTimeout(() => {
             if (isSkill && usedSkill) {
-                triggerArenaShake();
-                if (usedSkill.type === 'aoe') spawnArenaAoeWave(actor.side, skillTheme);
+                triggerArenaShake(true);
+                if (usedSkill.type === 'aoe') VFX.playAoeField(actor.side, skillTheme);
+            } else {
+                SFX.play('basic');
             }
 
             targets.forEach(t => {
@@ -1918,15 +1963,15 @@
                     t.ref.hp = Math.max(0, t.ref.hp - dmg);
                     if (t.ref.hp <= 0) anyAllyKO = true;
                     triggerCardHit(tCardId);
-                    if (isSkill && usedSkill) spawnThematicImpact(tCardId, skillTheme, usedSkill);
-                    else spawnHitEffect(tCardId, 'slash');
+                    if (isSkill && usedSkill) VFX.playImpact(tCardId, skillTheme, usedSkill.type === 'aoe');
+                    else VFX.playBasicSlash(tCardId);
                     spawnCombatPopup(tCardId, `${isCrit ? 'CRIT! ' : ''}-${dmg}${attrRes.tag ? ' ' + attrRes.tag : ''}`, isCrit ? 'text-amber-300' : (isSkill ? 'text-fuchsia-300' : 'text-rose-400'), isSkill);
                 } else {
                     t.hp = Math.max(0, t.hp - dmg);
                     if (t.hp <= 0) t.alive = false;
                     triggerCardHit(tCardId);
-                    if (isSkill && usedSkill) spawnThematicImpact(tCardId, skillTheme, usedSkill);
-                    else spawnHitEffect(tCardId, 'slash');
+                    if (isSkill && usedSkill) VFX.playImpact(tCardId, skillTheme, usedSkill.type === 'aoe');
+                    else VFX.playBasicSlash(tCardId);
                     spawnCombatPopup(tCardId, `${isCrit ? 'CRIT! ' : ''}-${dmg}${attrRes.tag ? ' ' + attrRes.tag : ''}`, isCrit ? 'text-amber-300' : (isSkill ? 'text-cyan-200' : 'text-white'), isSkill);
                 }
             });
@@ -1935,11 +1980,11 @@
                 const heal = Math.max(4, Math.floor(totalDmg * 0.45));
                 if (actor.side === 'ally' && actor.ref && actor.ref.hp > 0) {
                     actor.ref.hp = Math.min(actor.maxHp, actor.ref.hp + heal);
-                    spawnThematicImpact(`ally-card-${actor.idx}`, 'heal', usedSkill);
+                    VFX.playImpact(`ally-card-${actor.idx}`, 'heal', false);
                     spawnCombatPopup(`ally-card-${actor.idx}`, `+${heal}`, 'text-emerald-300');
                 } else if (actor.side === 'enemy' && actor.alive) {
                     actor.hp = Math.min(actor.maxHp, actor.hp + heal);
-                    spawnThematicImpact(`enemy-card-${actor.idx}`, 'heal', usedSkill);
+                    VFX.playImpact(`enemy-card-${actor.idx}`, 'heal', false);
                     spawnCombatPopup(`enemy-card-${actor.idx}`, `+${heal}`, 'text-emerald-300');
                 }
             }
@@ -1958,9 +2003,530 @@
                 }
             }
 
-            setTimeout(() => nextTurn(), isSkill ? 620 : 460);
+            setTimeout(() => nextTurn(), isSkill ? 660 : 460);
         }, impactDelay);
     }
+
+    // =========================================================================
+    // Web Audio API 프로시저럴 신디사이저 효과음 (외부 파일 불필요)
+    // =========================================================================
+    let sfxEnabled = true;
+    const SFX = (() => {
+        let ctx = null;
+        function ensureCtx() {
+            if (!sfxEnabled) return null;
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtx) return null;
+            if (!ctx) ctx = new AudioCtx();
+            if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+            return ctx;
+        }
+        function tone(c, type, f1, f2, dur, vol, delay = 0) {
+            const t = c.currentTime + delay;
+            const osc = c.createOscillator();
+            const gain = c.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(f1, t);
+            if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), t + dur);
+            gain.gain.setValueAtTime(0.0001, t);
+            gain.gain.linearRampToValueAtTime(vol, t + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            osc.connect(gain);
+            gain.connect(c.destination);
+            osc.start(t);
+            osc.stop(t + dur + 0.02);
+        }
+        function noise(c, dur, vol, filterFreq, delay = 0) {
+            const t = c.currentTime + delay;
+            const bufSize = Math.floor(c.sampleRate * dur);
+            const buf = c.createBuffer(1, bufSize, c.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+            const src = c.createBufferSource();
+            src.buffer = buf;
+            const flt = c.createBiquadFilter();
+            flt.type = 'bandpass';
+            flt.frequency.setValueAtTime(filterFreq, t);
+            const gain = c.createGain();
+            gain.gain.setValueAtTime(vol, t);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+            src.connect(flt);
+            flt.connect(gain);
+            gain.connect(c.destination);
+            src.start(t);
+        }
+        function play(theme) {
+            const c = ensureCtx();
+            if (!c) return;
+            try {
+                if (theme === 'basic') {
+                    noise(c, 0.08, 0.14, 1800, 0);
+                    tone(c, 'triangle', 220, 75, 0.1, 0.14, 0);
+                } else if (theme === 'fire') {
+                    noise(c, 0.36, 0.22, 520, 0.04);
+                    tone(c, 'sawtooth', 180, 48, 0.35, 0.15, 0.02);
+                    noise(c, 0.28, 0.24, 300, 0.22);
+                } else if (theme === 'ice') {
+                    tone(c, 'sine', 1320, 1760, 0.16, 0.11, 0);
+                    tone(c, 'triangle', 1980, 2640, 0.18, 0.09, 0.08);
+                    noise(c, 0.22, 0.16, 3600, 0.2);
+                } else if (theme === 'lightning') {
+                    noise(c, 0.14, 0.24, 2800, 0);
+                    tone(c, 'sawtooth', 980, 160, 0.2, 0.14, 0.02);
+                    noise(c, 0.2, 0.2, 1900, 0.16);
+                } else if (theme === 'holy') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(c, 'sine', f, f * 1.02, 0.36, 0.09, i * 0.045));
+                } else if (theme === 'dark') {
+                    tone(c, 'sawtooth', 160, 46, 0.42, 0.16, 0);
+                    tone(c, 'square', 110, 38, 0.38, 0.1, 0.06);
+                    noise(c, 0.26, 0.16, 420, 0.16);
+                } else if (theme === 'blade') {
+                    noise(c, 0.14, 0.2, 3200, 0.02);
+                    tone(c, 'sawtooth', 1200, 260, 0.15, 0.12, 0.04);
+                    noise(c, 0.16, 0.22, 2400, 0.2);
+                } else if (theme === 'beam') {
+                    tone(c, 'sawtooth', 880, 180, 0.36, 0.13, 0);
+                    tone(c, 'sine', 1400, 320, 0.32, 0.1, 0.04);
+                    noise(c, 0.22, 0.18, 900, 0.22);
+                } else if (theme === 'plant') {
+                    [440, 554.37, 659.25].forEach((f, i) => tone(c, 'triangle', f, f * 1.12, 0.24, 0.1, i * 0.05));
+                    noise(c, 0.18, 0.12, 2100, 0.18);
+                } else if (theme === 'heal') {
+                    [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => tone(c, 'triangle', f, f, 0.26, 0.1, i * 0.06));
+                }
+            } catch (e) {}
+        }
+        return { play };
+    })();
+
+    function toggleSfx() {
+        sfxEnabled = !sfxEnabled;
+        const btn = document.getElementById('btn-sfx-toggle');
+        if (btn) btn.textContent = sfxEnabled ? '🔊' : '🔇';
+        showToast(sfxEnabled ? '🔊 전투 효과음 ON' : '🔇 전투 효과음 OFF');
+    }
+
+    // =========================================================================
+    // HTML5 Canvas 2D 실시간 발광 파티클 VFX 엔진 (60fps 가산 합성 'lighter')
+    // =========================================================================
+    const VFX = (() => {
+        let canvas = null;
+        let ctx = null;
+        let rafId = null;
+        let particles = [];
+        let rings = [];
+        let beams = [];
+        let bolts = [];
+        let slashes = [];
+        let projectiles = [];
+
+        const PALETTE = {
+            fire:      ['#ffffff', '#fef08a', '#fb923c', '#f97316', '#ef4444'],
+            ice:       ['#ffffff', '#e0f2fe', '#7dd3fc', '#38bdf8', '#0284c7'],
+            lightning: ['#ffffff', '#fef9c3', '#facc15', '#38bdf8', '#eab308'],
+            holy:      ['#ffffff', '#fef9c3', '#fde047', '#f59e0b', '#bae6fd'],
+            dark:      ['#f5d0fe', '#e879f9', '#a855f7', '#f43f5e', '#4c1d95'],
+            blade:     ['#ffffff', '#e0f2fe', '#38bdf8', '#facc15', '#818cf8'],
+            beam:      ['#ffffff', '#bae6fd', '#38bdf8', '#6366f1', '#a855f7'],
+            plant:     ['#ffffff', '#bbf7d0', '#4ade80', '#22c55e', '#f472b6'],
+            heal:      ['#ffffff', '#d1fae5', '#34d399', '#10b981', '#fef08a'],
+            basic:     ['#ffffff', '#fef08a', '#e2e8f0']
+        };
+
+        function ensureCanvas() {
+            const arena = document.getElementById('combat-arena');
+            canvas = document.getElementById('combat-vfx-canvas');
+            if (!arena || !canvas) return false;
+            const rect = arena.getBoundingClientRect();
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const targetW = Math.max(1, Math.floor(rect.width * dpr));
+            const targetH = Math.max(1, Math.floor(rect.height * dpr));
+            if (canvas.width !== targetW || canvas.height !== targetH) {
+                canvas.width = targetW;
+                canvas.height = targetH;
+            }
+            ctx = canvas.getContext('2d');
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return true;
+        }
+
+        function startLoop() {
+            if (rafId) return;
+            const tick = () => {
+                if (!ensureCanvas()) { rafId = null; return; }
+                const w = canvas.clientWidth;
+                const h = canvas.clientHeight;
+                ctx.clearRect(0, 0, w, h);
+                ctx.save();
+                ctx.globalCompositeOperation = 'lighter';
+
+                // 1) 투사체 업데이트 & 발광 꼬리 파티클 생성
+                for (let i = projectiles.length - 1; i >= 0; i--) {
+                    const p = projectiles[i];
+                    p.t += p.speed;
+                    const ease = Math.min(1, p.t);
+                    const x = p.x0 + (p.x1 - p.x0) * ease + Math.sin(ease * Math.PI) * p.arcX;
+                    const y = p.y0 + (p.y1 - p.y0) * ease;
+                    const pal = PALETTE[p.theme] || PALETTE.beam;
+
+                    // 발광 코어
+                    const g = ctx.createRadialGradient(x, y, 2, x, y, p.radius);
+                    g.addColorStop(0, '#ffffff');
+                    g.addColorStop(0.35, pal[1]);
+                    g.addColorStop(0.75, pal[2]);
+                    g.addColorStop(1, 'rgba(0,0,0,0)');
+                    ctx.fillStyle = g;
+                    ctx.beginPath();
+                    ctx.arc(x, y, p.radius, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 꼬리 파티클 3개씩 방출
+                    for (let k = 0; k < 3; k++) {
+                        particles.push({
+                            x: x + (Math.random() - 0.5) * 10,
+                            y: y + (Math.random() - 0.5) * 10,
+                            vx: (Math.random() - 0.5) * 1.8,
+                            vy: (Math.random() - 0.5) * 1.8,
+                            size: 3 + Math.random() * 5,
+                            life: 1,
+                            decay: 0.055 + Math.random() * 0.03,
+                            color: pal[1 + Math.floor(Math.random() * (pal.length - 1))],
+                            shape: p.theme === 'ice' ? 'shard' : 'orb',
+                            rot: Math.random() * Math.PI * 2,
+                            vrot: (Math.random() - 0.5) * 0.25,
+                            drag: 0.94,
+                            grav: 0
+                        });
+                    }
+                    if (p.t >= 1) projectiles.splice(i, 1);
+                }
+
+                // 2) 고출력 레이저/성광 빔
+                for (let i = beams.length - 1; i >= 0; i--) {
+                    const b = beams[i];
+                    b.life -= b.decay;
+                    if (b.life <= 0) { beams.splice(i, 1); continue; }
+                    const alpha = Math.min(1, b.life * 1.4);
+                    const width = b.width * (0.4 + 0.6 * Math.sin(b.life * Math.PI));
+
+                    ctx.lineCap = 'round';
+                    ctx.strokeStyle = b.color;
+                    ctx.globalAlpha = alpha * 0.45;
+                    ctx.lineWidth = width * 2.1;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x0, b.y0);
+                    ctx.lineTo(b.x1, b.y1);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = b.color2;
+                    ctx.globalAlpha = alpha * 0.85;
+                    ctx.lineWidth = width;
+                    ctx.beginPath();
+                    ctx.moveTo(b.x0, b.y0);
+                    ctx.lineTo(b.x1, b.y1);
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.globalAlpha = alpha;
+                    ctx.lineWidth = Math.max(2, width * 0.36);
+                    ctx.beginPath();
+                    ctx.moveTo(b.x0, b.y0);
+                    ctx.lineTo(b.x1, b.y1);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 3) 다중 분기 낙뢰
+                for (let i = bolts.length - 1; i >= 0; i--) {
+                    const lt = bolts[i];
+                    lt.life -= lt.decay;
+                    if (lt.life <= 0) { bolts.splice(i, 1); continue; }
+                    ctx.lineCap = 'round';
+                    ctx.lineJoin = 'round';
+                    const alpha = Math.min(1, lt.life * 1.6);
+
+                    ctx.strokeStyle = lt.color;
+                    ctx.globalAlpha = alpha * 0.65;
+                    ctx.lineWidth = lt.width * 2.6;
+                    ctx.beginPath();
+                    lt.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+                    ctx.stroke();
+
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.globalAlpha = alpha;
+                    ctx.lineWidth = lt.width;
+                    ctx.beginPath();
+                    lt.pts.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 4) 곡선 검기/참격 궤적
+                for (let i = slashes.length - 1; i >= 0; i--) {
+                    const s = slashes[i];
+                    s.life -= s.decay;
+                    if (s.life <= 0) { slashes.splice(i, 1); continue; }
+                    const prog = 1 - s.life;
+                    ctx.save();
+                    ctx.translate(s.x, s.y);
+                    ctx.rotate(s.angle);
+                    ctx.scale(0.65 + prog * 0.55, 0.65 + prog * 0.55);
+                    ctx.globalAlpha = Math.min(1, s.life * 1.5);
+
+                    ctx.beginPath();
+                    ctx.moveTo(-s.len, 0);
+                    ctx.quadraticCurveTo(0, -s.curve, s.len, 0);
+                    ctx.quadraticCurveTo(0, -s.curve * 0.25, -s.len, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = s.color;
+                    ctx.shadowColor = s.color;
+                    ctx.shadowBlur = 16;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.moveTo(-s.len * 0.85, 0);
+                    ctx.quadraticCurveTo(0, -s.curve * 0.72, s.len * 0.85, 0);
+                    ctx.quadraticCurveTo(0, -s.curve * 0.42, -s.len * 0.85, 0);
+                    ctx.closePath();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.restore();
+                }
+
+                // 5) 확장 충격파 링
+                for (let i = rings.length - 1; i >= 0; i--) {
+                    const r = rings[i];
+                    r.life -= r.decay;
+                    r.radius += (r.maxRadius - r.radius) * 0.2;
+                    if (r.life <= 0) { rings.splice(i, 1); continue; }
+                    ctx.strokeStyle = r.color;
+                    ctx.globalAlpha = Math.max(0, r.life);
+                    ctx.lineWidth = Math.max(1, r.lineWidth * r.life);
+                    ctx.beginPath();
+                    ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
+                    ctx.stroke();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 6) 발광 파티클 (불티·얼음파편·스파크·꽃잎·암흑오브·치유빛)
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= p.drag;
+                    p.vy = p.vy * p.drag + p.grav;
+                    p.rot += p.vrot;
+                    p.life -= p.decay;
+                    if (p.life <= 0) { particles.splice(i, 1); continue; }
+
+                    const sz = Math.max(0.8, p.size * p.life);
+                    ctx.save();
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rot);
+                    ctx.globalAlpha = Math.min(1, p.life * 1.25);
+
+                    if (p.shape === 'spark') {
+                        ctx.strokeStyle = p.color;
+                        ctx.lineWidth = Math.max(1.2, sz * 0.45);
+                        ctx.lineCap = 'round';
+                        ctx.beginPath();
+                        ctx.moveTo(-sz * 1.6, 0);
+                        ctx.lineTo(sz * 1.6, 0);
+                        ctx.stroke();
+                    } else if (p.shape === 'shard') {
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.moveTo(0, -sz * 1.5);
+                        ctx.lineTo(sz * 0.75, 0);
+                        ctx.lineTo(0, sz * 1.5);
+                        ctx.lineTo(-sz * 0.75, 0);
+                        ctx.closePath();
+                        ctx.fill();
+                    } else if (p.shape === 'petal') {
+                        ctx.fillStyle = p.color;
+                        ctx.beginPath();
+                        ctx.ellipse(0, 0, sz * 1.3, sz * 0.65, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    } else {
+                        const g = ctx.createRadialGradient(0, 0, 0, 0, 0, sz * 1.8);
+                        g.addColorStop(0, '#ffffff');
+                        g.addColorStop(0.35, p.color);
+                        g.addColorStop(1, 'rgba(0,0,0,0)');
+                        ctx.fillStyle = g;
+                        ctx.beginPath();
+                        ctx.arc(0, 0, sz * 1.8, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                }
+
+                ctx.restore();
+
+                if (particles.length || rings.length || beams.length || bolts.length || slashes.length || projectiles.length) {
+                    rafId = requestAnimationFrame(tick);
+                } else {
+                    ctx.clearRect(0, 0, w, h);
+                    rafId = null;
+                }
+            };
+            rafId = requestAnimationFrame(tick);
+        }
+
+        function buildBoltPoints(x0, y0, x1, y1, segs, jitter) {
+            const pts = [{ x: x0, y: y0 }];
+            for (let i = 1; i < segs; i++) {
+                const t = i / segs;
+                pts.push({
+                    x: x0 + (x1 - x0) * t + (Math.random() - 0.5) * jitter,
+                    y: y0 + (y1 - y0) * t + (Math.random() - 0.5) * (jitter * 0.45)
+                });
+            }
+            pts.push({ x: x1, y: y1 });
+            return pts;
+        }
+
+        function playBasicSlash(cardId) {
+            if (!ensureCanvas()) return;
+            const pos = getCardCenterInArena(cardId);
+            if (!pos) return;
+            slashes.push({ x: pos.x, y: pos.y, len: 36, curve: 14, angle: -0.65, color: '#fef08a', life: 1, decay: 0.085 });
+            for (let i = 0; i < 10; i++) {
+                const a = Math.random() * Math.PI * 2;
+                const sp = 1.8 + Math.random() * 3.5;
+                particles.push({
+                    x: pos.x, y: pos.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp,
+                    size: 2.5 + Math.random() * 2.5, life: 1, decay: 0.065,
+                    color: i % 2 === 0 ? '#ffffff' : '#fef08a',
+                    shape: 'spark', rot: a, vrot: 0, drag: 0.9, grav: 0.04
+                });
+            }
+            startLoop();
+        }
+
+        function playSkillTravel(actorCardId, targets, themeKey) {
+            if (!ensureCanvas()) return;
+            const from = getCardCenterInArena(actorCardId);
+            if (!from || !targets || targets.length === 0) return;
+            const pal = PALETTE[themeKey] || PALETTE.beam;
+
+            // 시전자 발광 차징 링
+            rings.push({ x: from.x, y: from.y, radius: 10, maxRadius: 46, color: pal[2], lineWidth: 4, life: 1, decay: 0.07 });
+
+            targets.forEach(t => {
+                const to = getCardCenterInArena(`${t.side}-card-${t.idx}`);
+                if (!to) return;
+
+                if (themeKey === 'beam' || themeKey === 'holy') {
+                    beams.push({ x0: from.x, y0: from.y, x1: to.x, y1: to.y, width: themeKey === 'holy' ? 18 : 15, color: pal[3], color2: pal[1], life: 1, decay: 0.042 });
+                    for (let k = 0; k < 14; k++) {
+                        const r = Math.random();
+                        particles.push({
+                            x: from.x + (to.x - from.x) * r, y: from.y + (to.y - from.y) * r,
+                            vx: (Math.random() - 0.5) * 3.2, vy: (Math.random() - 0.5) * 3.2,
+                            size: 3 + Math.random() * 4, life: 1, decay: 0.05,
+                            color: pal[Math.floor(Math.random() * pal.length)],
+                            shape: 'orb', rot: 0, vrot: 0, drag: 0.93, grav: 0
+                        });
+                    }
+                } else if (themeKey === 'lightning') {
+                    // 하늘에서 내리꽂히는 메인 낙뢰 + 가지 번개 2개
+                    const mainPts = buildBoltPoints(to.x + (Math.random() - 0.5) * 30, 0, to.x, to.y, 7, 36);
+                    bolts.push({ pts: mainPts, color: pal[2], width: 4.5, life: 1, decay: 0.055 });
+                    const mid = mainPts[3];
+                    bolts.push({ pts: buildBoltPoints(mid.x, mid.y, to.x + 36, to.y + 12, 4, 22), color: pal[3], width: 2.2, life: 0.9, decay: 0.07 });
+                    bolts.push({ pts: buildBoltPoints(mid.x, mid.y, to.x - 36, to.y + 12, 4, 22), color: pal[3], width: 2.2, life: 0.9, decay: 0.07 });
+                } else if (themeKey !== 'blade') {
+                    projectiles.push({
+                        x0: from.x, y0: from.y, x1: to.x, y1: to.y,
+                        t: 0, speed: 0.075, radius: themeKey === 'fire' ? 20 : 17,
+                        arcX: (Math.random() - 0.5) * 28, theme: themeKey
+                    });
+                }
+            });
+            startLoop();
+        }
+
+        function playImpact(cardId, themeKey, isAoe) {
+            if (!ensureCanvas()) return;
+            const pos = getCardCenterInArena(cardId);
+            if (!pos) return;
+            const pal = PALETTE[themeKey] || PALETTE.beam;
+            const count = isAoe ? 26 : 36;
+
+            // 이중 충격파 링
+            rings.push({ x: pos.x, y: pos.y, radius: 6, maxRadius: isAoe ? 62 : 76, color: pal[2], lineWidth: 5, life: 1, decay: 0.048 });
+            rings.push({ x: pos.x, y: pos.y, radius: 4, maxRadius: isAoe ? 42 : 52, color: '#ffffff', lineWidth: 3, life: 1, decay: 0.068 });
+
+            // 테마별 특화 연출
+            if (themeKey === 'blade') {
+                slashes.push({ x: pos.x, y: pos.y, len: 58, curve: 26, angle: -0.72, color: pal[2], life: 1, decay: 0.055 });
+                slashes.push({ x: pos.x, y: pos.y, len: 56, curve: -24, angle: 0.72, color: pal[3], life: 1, decay: 0.055 });
+            } else if (themeKey === 'lightning') {
+                const strike = buildBoltPoints(pos.x, Math.max(0, pos.y - 95), pos.x, pos.y + 10, 6, 30);
+                bolts.push({ pts: strike, color: pal[2], width: 3.5, life: 1, decay: 0.06 });
+            } else if (themeKey === 'holy') {
+                // 십자 성광 폭발
+                slashes.push({ x: pos.x, y: pos.y, len: 62, curve: 2, angle: 0, color: '#fef08a', life: 1, decay: 0.05 });
+                slashes.push({ x: pos.x, y: pos.y, len: 62, curve: 2, angle: Math.PI / 2, color: '#ffffff', life: 1, decay: 0.05 });
+            }
+
+            // 파티클 폭발
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.45;
+                const speed = (themeKey === 'heal' ? 1.2 : 2.4) + Math.random() * (isAoe ? 4.8 : 6.4);
+                let shape = 'orb';
+                let grav = 0.03;
+                let vx = Math.cos(angle) * speed;
+                let vy = Math.sin(angle) * speed;
+
+                if (themeKey === 'ice') { shape = 'shard'; grav = 0.08; }
+                else if (themeKey === 'blade' || themeKey === 'lightning') { shape = 'spark'; grav = 0.02; }
+                else if (themeKey === 'plant') { shape = 'petal'; grav = 0.04; }
+                else if (themeKey === 'fire') { grav = -0.07; }
+                else if (themeKey === 'heal') {
+                    vx = (Math.random() - 0.5) * 2.2;
+                    vy = -1.6 - Math.random() * 2.6;
+                    grav = -0.04;
+                } else if (themeKey === 'dark') {
+                    // 안쪽으로 말려드는 암흑 소용돌이 느낌
+                    vx = Math.cos(angle + 0.9) * speed * 0.8;
+                    vy = Math.sin(angle + 0.9) * speed * 0.8;
+                    grav = 0;
+                }
+
+                particles.push({
+                    x: pos.x + (Math.random() - 0.5) * 14,
+                    y: pos.y + (Math.random() - 0.5) * 14,
+                    vx, vy,
+                    size: (themeKey === 'fire' ? 5 : 3.5) + Math.random() * 5,
+                    life: 0.85 + Math.random() * 0.35,
+                    decay: 0.028 + Math.random() * 0.024,
+                    color: pal[Math.floor(Math.random() * pal.length)],
+                    shape,
+                    rot: angle,
+                    vrot: (Math.random() - 0.5) * 0.25,
+                    drag: 0.93,
+                    grav
+                });
+            }
+            startLoop();
+        }
+
+        function playAoeField(actorSide, themeKey) {
+            if (!ensureCanvas()) return;
+            const w = canvas.clientWidth;
+            const h = canvas.clientHeight;
+            const cx = w / 2;
+            const cy = actorSide === 'ally' ? h * 0.24 : h * 0.76;
+            const pal = PALETTE[themeKey] || PALETTE.beam;
+
+            rings.push({ x: cx, y: cy, radius: 14, maxRadius: Math.max(w * 0.55, 160), color: pal[2], lineWidth: 7, life: 1, decay: 0.036 });
+            rings.push({ x: cx, y: cy, radius: 10, maxRadius: Math.max(w * 0.42, 120), color: pal[1], lineWidth: 4, life: 1, decay: 0.045 });
+            startLoop();
+        }
+
+        return { playBasicSlash, playSkillTravel, playImpact, playAoeField };
+    })();
 
     // 스킬명 & 타입을 분석해 테마(화염·얼음·번개·성광·암흑·참격·빔·식물·치유) 자동 매칭
     const SKILL_THEME_STYLE = {
@@ -2018,16 +2584,18 @@
         el.classList.add('anim-hit');
     }
 
-    function triggerArenaShake() {
+    function triggerArenaShake(heavy = false) {
         const arena = document.getElementById('combat-arena');
         if (!arena) return;
-        arena.classList.remove('anim-arena-shake');
+        const cls = heavy ? 'anim-arena-shake-heavy' : 'anim-arena-shake';
+        arena.classList.remove('anim-arena-shake', 'anim-arena-shake-heavy');
         void arena.offsetWidth;
-        arena.classList.add('anim-arena-shake');
+        arena.classList.add(cls);
     }
 
     function triggerSkillCastFX(actor, skill, themeKey) {
         const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
+        const sp = getSpecies(actor.speciesId);
         const actorCard = document.getElementById(`${actor.side}-card-${actor.idx}`);
         if (actorCard) {
             actorCard.classList.remove('anim-skill-cast');
@@ -2037,188 +2605,34 @@
         const layer = document.getElementById('combat-fx-layer');
         if (!layer) return;
 
-        // 아레나 테마 플래시
+        // 1) 아레나 순간 암전 + 테마 컬러 플래시
+        const dim = document.createElement('div');
+        dim.className = 'fx-arena-dim';
+        layer.appendChild(dim);
+        setTimeout(() => dim.remove(), 700);
+
         const flash = document.createElement('div');
         flash.className = 'fx-arena-flash';
         flash.style.background = theme.flash;
         layer.appendChild(flash);
         setTimeout(() => flash.remove(), 450);
 
-        // 스킬명 & 테마 아이콘 컷인 배너
-        const banner = document.createElement('div');
-        banner.className = `fx-skill-banner px-3.5 py-1 rounded-full bg-gradient-to-r ${theme.banner} border shadow-[0_0_22px_rgba(0,0,0,0.65)] flex items-center gap-1.5`;
-        banner.innerHTML = `<span class="text-[10px] font-black px-1.5 py-0.2 rounded bg-black/40 text-white">${SKILL_TYPE_LABEL[skill.type] || '스킬'}</span><span class="text-xs font-black text-white drop-shadow tracking-tight">${theme.icon} ${skill.name}!</span>`;
-        layer.appendChild(banner);
-        setTimeout(() => banner.remove(), 650);
-    }
-
-    // 시전자 → 대상(들)으로 날아가는 빔 / 번개 / 투사체 연출
-    function spawnSkillTravelFX(actorCardId, targets, themeKey, skill) {
-        const layer = document.getElementById('combat-fx-layer');
-        const from = getCardCenterInArena(actorCardId);
-        if (!layer || !from || !targets || targets.length === 0) return;
-        const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
-
-        targets.forEach(t => {
-            const to = getCardCenterInArena(`${t.side}-card-${t.idx}`);
-            if (!to) return;
-
-            if (themeKey === 'beam' || themeKey === 'holy' || themeKey === 'lightning') {
-                const svgNS = 'http://www.w3.org/2000/svg';
-                const svg = document.createElementNS(svgNS, 'svg');
-                svg.setAttribute('class', 'fx-beam-svg');
-                svg.setAttribute('viewBox', `0 0 ${from.w} ${from.h}`);
-
-                if (themeKey === 'lightning') {
-                    // 하늘에서 내리꽂히는 지그재그 번개 + 시전자 연결 방전
-                    const mid1x = to.x + (Math.random() * 24 - 12);
-                    const mid2x = to.x + (Math.random() * 24 - 12);
-                    const pts = `${to.x},0 ${mid1x},${to.y * 0.35} ${mid2x},${to.y * 0.7} ${to.x},${to.y}`;
-                    svg.innerHTML = `
-                        <polyline points="${pts}" fill="none" stroke="${theme.primary}" stroke-width="11" stroke-linejoin="round" opacity="0.65" class="fx-beam-line" />
-                        <polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" class="fx-beam-line" />`;
-                } else {
-                    // 시전자에서 대상으로 쏘는 굵은 레이저/성광 빔
-                    svg.innerHTML = `
-                        <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${theme.primary}" stroke-width="16" opacity="0.7" class="fx-beam-line" />
-                        <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="#ffffff" stroke-width="5" class="fx-beam-line" />`;
-                }
-                layer.appendChild(svg);
-                setTimeout(() => svg.remove(), 460);
-            } else if (themeKey !== 'blade') {
-                // 화염구 / 얼음 결정 / 암흑 구체 / 꽃잎 구체 투사체 발사
-                const proj = document.createElement('div');
-                proj.className = 'fx-projectile';
-                proj.style.left = `${from.x}px`;
-                proj.style.top = `${from.y}px`;
-                proj.style.setProperty('--dx', `${to.x - from.x}px`);
-                proj.style.setProperty('--dy', `${to.y - from.y}px`);
-                proj.style.background = `radial-gradient(circle, #ffffff 0%, ${theme.secondary} 32%, ${theme.primary} 68%, transparent 78%)`;
-                proj.style.boxShadow = `0 0 22px ${theme.primary}, 0 0 10px ${theme.secondary}`;
-                layer.appendChild(proj);
-                setTimeout(() => proj.remove(), 290);
-            }
-        });
-    }
-
-    // 대상 위치에 스킬 테마별 대형 SVG 임팩트 생성
-    function spawnThematicImpact(cardId, themeKey, skill) {
-        const layer = document.getElementById('combat-fx-layer');
-        const pos = getCardCenterInArena(cardId);
-        if (!layer || !pos) return;
-        const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
-
-        // 1) 공통 확장 충격파 링
-        const ring = document.createElement('div');
-        ring.className = 'fx-shock-ring';
-        ring.style.left = `${pos.x}px`;
-        ring.style.top = `${pos.y}px`;
-        ring.style.border = `3.5px solid ${theme.primary}`;
-        ring.style.boxShadow = `0 0 22px ${theme.primary}, inset 0 0 14px ${theme.secondary}`;
-        layer.appendChild(ring);
-        setTimeout(() => ring.remove(), 480);
-
-        // 2) 테마별 전용 대형 SVG 이펙트
-        const wrap = document.createElement('div');
-        wrap.className = themeKey === 'blade' ? 'fx-impact-slash' : 'fx-impact-wrap';
-        wrap.style.left = `${pos.x}px`;
-        wrap.style.top = `${pos.y}px`;
-
-        let svgContent = '';
-        if (themeKey === 'fire') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(249,115,22,0.95)]">
-                <path d="M60 8 C72 28 96 34 90 62 C104 54 108 78 92 94 C78 108 42 108 28 94 C12 78 16 52 32 60 C24 34 48 26 60 8 Z" fill="#f97316" opacity="0.92"/>
-                <path d="M60 24 C68 42 82 48 78 68 C84 78 74 94 60 94 C46 94 36 78 42 68 C38 48 52 42 60 24 Z" fill="#fde047"/>
-                <circle cx="60" cy="68" r="14" fill="#ffffff"/>
-            </svg>`;
-        } else if (themeKey === 'ice') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(56,189,248,0.95)]">
-                <polygon points="60,6 72,44 112,60 72,76 60,114 48,76 8,60 48,44" fill="#38bdf8" opacity="0.9"/>
-                <polygon points="60,20 68,48 96,60 68,72 60,100 52,72 24,60 52,48" fill="#e0f2fe"/>
-                <polygon points="24,24 54,50 48,58" fill="#ffffff" opacity="0.9"/>
-                <polygon points="96,24 66,50 72,58" fill="#ffffff" opacity="0.9"/>
-                <polygon points="24,96 54,70 48,62" fill="#ffffff" opacity="0.9"/>
-                <polygon points="96,96 66,70 72,62" fill="#ffffff" opacity="0.9"/>
-            </svg>`;
-        } else if (themeKey === 'lightning') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(250,204,21,0.98)]">
-                <polygon points="72,6 32,62 56,62 42,114 90,52 64,52" fill="#facc15" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
-                <circle cx="60" cy="60" r="22" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="10 6"/>
-            </svg>`;
-        } else if (themeKey === 'holy') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(254,240,138,0.98)]">
-                <path d="M60 4 L68 52 L116 60 L68 68 L60 116 L52 68 L4 60 L52 52 Z" fill="#fef08a"/>
-                <path d="M60 18 L64 56 L102 60 L64 64 L60 102 L56 64 L18 60 L56 56 Z" fill="#ffffff"/>
-                <circle cx="60" cy="60" r="30" fill="none" stroke="#fde047" stroke-width="3.5"/>
-            </svg>`;
-        } else if (themeKey === 'dark') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(168,85,247,0.98)]">
-                <circle cx="60" cy="60" r="42" fill="#3b0764" opacity="0.82"/>
-                <circle cx="60" cy="60" r="34" fill="none" stroke="#f43f5e" stroke-width="5" stroke-dasharray="16 8"/>
-                <path d="M18 30 L102 90 M102 30 L18 90" stroke="#e879f9" stroke-width="7" stroke-linecap="round"/>
-                <circle cx="60" cy="60" r="14" fill="#090d16" stroke="#f43f5e" stroke-width="3"/>
-            </svg>`;
-        } else if (themeKey === 'blade') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(56,189,248,0.98)]">
-                <path d="M14 20 Q60 48 106 100 Q54 64 14 20 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5"/>
-                <path d="M106 20 Q60 48 14 100 Q66 64 106 20 Z" fill="#e0f2fe" stroke="#facc15" stroke-width="2.5"/>
-                <circle cx="60" cy="60" r="10" fill="#ffffff"/>
-            </svg>`;
-        } else if (themeKey === 'plant') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(34,197,94,0.95)]">
-                <circle cx="60" cy="24" r="14" fill="#f472b6"/><circle cx="92" cy="48" r="14" fill="#22c55e"/>
-                <circle cx="80" cy="88" r="14" fill="#f472b6"/><circle cx="40" cy="88" r="14" fill="#22c55e"/>
-                <circle cx="28" cy="48" r="14" fill="#4ade80"/>
-                <circle cx="60" cy="60" r="16" fill="#fef08a"/>
-            </svg>`;
-        } else if (themeKey === 'heal') {
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(52,211,153,0.95)]">
-                <rect x="49" y="20" width="22" height="80" rx="6" fill="#34d399" stroke="#ffffff" stroke-width="2.5"/>
-                <rect x="20" y="49" width="80" height="22" rx="6" fill="#34d399" stroke="#ffffff" stroke-width="2.5"/>
-                <circle cx="28" cy="28" r="5" fill="#fef08a"/><circle cx="92" cy="30" r="6" fill="#fef08a"/>
-                <circle cx="90" cy="92" r="5" fill="#a7f3d0"/>
-            </svg>`;
-        } else {
-            // beam / energy explosion
-            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(56,189,248,0.98)]">
-                <polygon points="60,4 72,38 108,24 84,56 116,74 78,78 82,114 58,86 30,110 42,74 6,66 40,52 20,20 52,38" fill="#38bdf8" opacity="0.92"/>
-                <circle cx="60" cy="60" r="24" fill="#e0f2fe"/>
-                <circle cx="60" cy="60" r="13" fill="#ffffff"/>
-            </svg>`;
-        }
-
-        wrap.innerHTML = svgContent;
-        layer.appendChild(wrap);
-        setTimeout(() => wrap.remove(), 540);
-    }
-
-    function spawnHitEffect(cardId, fxType) {
-        const card = document.getElementById(cardId);
-        if (!card) return;
-        const fx = document.createElement('div');
-        const map = {
-            slash: 'fx-slash',
-            burst: 'fx-burst',
-            pierce: 'fx-pierce',
-            drain: 'fx-drain',
-            heal: 'fx-heal'
-        };
-        fx.className = `fx-overlay-item ${map[fxType] || 'fx-slash'}`;
-        card.appendChild(fx);
-        setTimeout(() => fx.remove(), 460);
-    }
-
-    function spawnArenaAoeWave(actorSide, themeKey) {
-        const layer = document.getElementById('combat-fx-layer');
-        if (!layer) return;
-        const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
-        const wave = document.createElement('div');
-        wave.className = 'fx-overlay-item fx-aoe-wave';
-        wave.style.top = actorSide === 'ally' ? '26%' : '74%';
-        wave.style.borderColor = theme.primary;
-        wave.style.boxShadow = `0 0 32px ${theme.primary}`;
-        layer.appendChild(wave);
-        setTimeout(() => wave.remove(), 560);
+        // 2) 디지몬 초상화 필살기 컷인 배너
+        const cutin = document.createElement('div');
+        cutin.className = `fx-cutin-strip rounded-xl bg-gradient-to-r ${theme.banner} border-y-2 shadow-[0_0_28px_rgba(0,0,0,0.85)] px-3 py-1.5 flex items-center gap-2.5 overflow-hidden`;
+        cutin.innerHTML = `
+            <div class="w-11 h-11 rounded-lg bg-slate-950/65 border border-white/30 flex items-center justify-center shrink-0">
+                ${renderDigimonVisual(sp, 40)}
+            </div>
+            <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[9px] font-black px-1.5 py-0.2 rounded bg-black/50 text-white">${SKILL_TYPE_LABEL[skill.type] || '스킬'}</span>
+                    <span class="text-[10px] font-bold text-white/90 truncate">${sp.name}</span>
+                </div>
+                <div class="text-sm font-black text-white drop-shadow-[0_2px_4px_rgba(0,0,0,0.9)] truncate tracking-tight">${theme.icon} ${skill.name}!</div>
+            </div>`;
+        layer.appendChild(cutin);
+        setTimeout(() => cutin.remove(), 700);
     }
 
     function spawnCombatPopup(cardId, text, colorCls, isBig = false) {
@@ -3365,6 +3779,7 @@
     window.copyImageListText = copyImageListText;
     window.switchTab = switchTab;
     window.openResetConfirm = openResetConfirm;
+    window.toggleSfx = toggleSfx;
 
     // 안전한 초기화 (GitHub Pages / PWA 캐시 환경 완벽 대응)
     let initialized = false;
