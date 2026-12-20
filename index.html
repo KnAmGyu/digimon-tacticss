@@ -101,11 +101,218 @@
             0%, 100% { box-shadow: 0 0 8px rgba(251, 191, 36, 0.35); }
             50% { box-shadow: 0 0 18px rgba(251, 191, 36, 0.8); }
         }
+        @keyframes arenaShake {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-5px, 3px); }
+            40% { transform: translate(5px, -3px); }
+            60% { transform: translate(-4px, -2px); }
+            80% { transform: translate(4px, 2px); }
+        }
+        @keyframes skillCastGlow {
+            0% { transform: scale(1); filter: brightness(1); }
+            45% { transform: scale(1.12); filter: brightness(1.75) drop-shadow(0 0 14px #38bdf8); }
+            100% { transform: scale(1); filter: brightness(1); }
+        }
+        @keyframes skillBannerPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.75); }
+            20% { opacity: 1; transform: translate(-50%, -50%) scale(1.06); }
+            80% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+            100% { opacity: 0; transform: translate(-50%, -58%) scale(0.95); }
+        }
+        @keyframes fxSlashAnim {
+            0% { opacity: 0; transform: translate(-50%, -50%) rotate(-38deg) scaleX(0.2); }
+            35% { opacity: 1; transform: translate(-50%, -50%) rotate(-38deg) scaleX(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -50%) rotate(-38deg) scaleX(1.35); }
+        }
+        @keyframes fxBurstAnim {
+            0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); }
+            50% { opacity: 1; transform: translate(-50%, -50%) scale(1.25); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.65); }
+        }
+        @keyframes fxPierceAnim {
+            0% { opacity: 0; transform: translate(-50%, -50%) scaleY(0.15) scaleX(1.6); }
+            35% { opacity: 1; transform: translate(-50%, -50%) scaleY(1.2) scaleX(0.9); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scaleY(1.45) scaleX(0.3); }
+        }
+        @keyframes fxDrainAnim {
+            0% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.4) rotate(0deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(220deg); }
+        }
+        @keyframes fxHealAnim {
+            0% { opacity: 0.95; transform: translate(-50%, -40%) scale(0.5); }
+            60% { opacity: 1; transform: translate(-50%, -55%) scale(1.15); }
+            100% { opacity: 0; transform: translate(-50%, -70%) scale(1.35); }
+        }
+        @keyframes fxAoeWaveAnim {
+            0% { opacity: 0.85; transform: translate(-50%, -50%) scale(0.2); }
+            70% { opacity: 0.6; transform: translate(-50%, -50%) scale(2.4); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(3.1); }
+        }
+        @keyframes fxProjectileFly {
+            0% { opacity: 0.4; transform: translate(-50%, -50%) scale(0.5); }
+            20% { opacity: 1; transform: translate(calc(-50% + var(--dx) * 0.2), calc(-50% + var(--dy) * 0.2)) scale(1.15); }
+            100% { opacity: 1; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.3); }
+        }
+        @keyframes fxBeamFlash {
+            0% { opacity: 0; stroke-width: 2; }
+            25% { opacity: 1; stroke-width: 16; }
+            65% { opacity: 0.95; stroke-width: 10; }
+            100% { opacity: 0; stroke-width: 1; }
+        }
+        @keyframes fxImpactPop {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35) rotate(-12deg); }
+            30% { opacity: 1; transform: translate(-50%, -50%) scale(1.18) rotate(4deg); }
+            75% { opacity: 0.9; transform: translate(-50%, -50%) scale(1.3) rotate(0deg); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.55); }
+        }
+        @keyframes fxSlashCross {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.45); }
+            25% { opacity: 1; transform: translate(-50%, -50%) scale(1.22); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.42); }
+        }
+        @keyframes fxRingExpand {
+            0% { opacity: 0.95; transform: translate(-50%, -50%) scale(0.25); }
+            100% { opacity: 0; transform: translate(-50%, -50%) scale(1.85); }
+        }
+        @keyframes fxScreenFlash {
+            0% { opacity: 0; }
+            25% { opacity: 0.34; }
+            100% { opacity: 0; }
+        }
         .anim-idle { animation: floatIdle 2.5s ease-in-out infinite; }
         .anim-hit { animation: hitShake 0.36s ease-in-out; }
         .anim-lunge-up { animation: lungeUp 0.32s ease-out; }
         .anim-lunge-down { animation: lungeDown 0.32s ease-out; }
         .anim-pulse-gold { animation: pulseGold 1.8s ease-in-out infinite; }
+        .anim-arena-shake { animation: arenaShake 0.32s ease-in-out; }
+        .anim-skill-cast { animation: skillCastGlow 0.42s ease-out; }
+        .fx-overlay-item {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            pointer-events: none;
+            z-index: 35;
+        }
+        .fx-arena-flash {
+            position: absolute;
+            inset: 0;
+            pointer-events: none;
+            z-index: 25;
+            animation: fxScreenFlash 0.42s ease-out forwards;
+        }
+        .fx-projectile {
+            position: absolute;
+            width: 34px;
+            height: 34px;
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 38;
+            animation: fxProjectileFly 0.26s cubic-bezier(0.22, 0.85, 0.36, 1) forwards;
+        }
+        .fx-beam-svg {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 37;
+        }
+        .fx-beam-line {
+            stroke-linecap: round;
+            animation: fxBeamFlash 0.42s ease-out forwards;
+        }
+        .fx-impact-wrap {
+            position: absolute;
+            width: 118px;
+            height: 118px;
+            pointer-events: none;
+            z-index: 39;
+            animation: fxImpactPop 0.52s ease-out forwards;
+        }
+        .fx-impact-slash {
+            position: absolute;
+            width: 116px;
+            height: 116px;
+            pointer-events: none;
+            z-index: 39;
+            animation: fxSlashCross 0.42s ease-out forwards;
+        }
+        .fx-shock-ring {
+            position: absolute;
+            width: 90px;
+            height: 90px;
+            border-radius: 999px;
+            pointer-events: none;
+            z-index: 36;
+            animation: fxRingExpand 0.46s ease-out forwards;
+        }
+        /* 일반 공격: 깔끔한 사선 슬래시 */
+        .fx-slash {
+            width: 58px;
+            height: 6px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, transparent, #f8fafc 35%, #fef08a 65%, transparent);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.85);
+            animation: fxSlashAnim 0.28s ease-out forwards;
+        }
+        /* 단일/광역 스킬: 에너지 폭발 */
+        .fx-burst {
+            width: 68px;
+            height: 68px;
+            border-radius: 999px;
+            background: radial-gradient(circle, #ffffff 0%, #38bdf8 32%, #6366f1 68%, transparent 74%);
+            box-shadow: 0 0 22px rgba(56, 189, 248, 0.9), inset 0 0 12px #fff;
+            animation: fxBurstAnim 0.44s ease-out forwards;
+        }
+        /* 관통 스킬: 날카로운 광선 창 */
+        .fx-pierce {
+            width: 14px;
+            height: 82px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, transparent, #fde047 25%, #ffffff 50%, #f97316 75%, transparent);
+            box-shadow: 0 0 18px rgba(251, 191, 36, 0.95);
+            animation: fxPierceAnim 0.38s ease-out forwards;
+        }
+        /* 흡수 스킬: 암흑 소용돌이 */
+        .fx-drain {
+            width: 64px;
+            height: 64px;
+            border-radius: 999px;
+            border: 4px dashed #e879f9;
+            background: radial-gradient(circle, rgba(244, 63, 94, 0.55) 0%, rgba(126, 34, 206, 0.45) 55%, transparent 75%);
+            box-shadow: 0 0 18px rgba(217, 70, 239, 0.85);
+            animation: fxDrainAnim 0.46s ease-in forwards;
+        }
+        /* 회복 스킬: 에메랄드 치유 파동 */
+        .fx-heal {
+            width: 66px;
+            height: 66px;
+            border-radius: 999px;
+            border: 3px solid #34d399;
+            background: radial-gradient(circle, rgba(167, 243, 208, 0.55) 0%, rgba(16, 185, 129, 0.25) 60%, transparent 75%);
+            box-shadow: 0 0 18px rgba(52, 211, 153, 0.9);
+            animation: fxHealAnim 0.5s ease-out forwards;
+        }
+        /* 전체 스킬: 아레나 충격파 */
+        .fx-aoe-wave {
+            width: 110px;
+            height: 110px;
+            border-radius: 999px;
+            border: 4px solid rgba(56, 189, 248, 0.85);
+            background: radial-gradient(circle, rgba(129, 140, 248, 0.35) 0%, rgba(232, 121, 249, 0.18) 55%, transparent 72%);
+            box-shadow: 0 0 28px rgba(99, 102, 241, 0.8);
+            animation: fxAoeWaveAnim 0.52s ease-out forwards;
+        }
+        /* 스킬 시전 컷인 배너 */
+        .fx-skill-banner {
+            position: absolute;
+            left: 50%;
+            top: 48%;
+            z-index: 45;
+            pointer-events: none;
+            white-space: nowrap;
+            animation: skillBannerPop 0.62s ease-out forwards;
+        }
         .dmg-float {
             position: absolute;
             left: 50%;
@@ -197,6 +404,8 @@
 
                     <!-- 전투 아레나 -->
                     <div id="combat-arena" class="arena-grid rounded-2xl border border-cyan-500/25 p-2 flex-1 min-h-[250px] flex flex-col justify-between relative overflow-hidden">
+                        <!-- 스킬/타격 이펙트 오버레이 -->
+                        <div id="combat-fx-layer" class="pointer-events-none absolute inset-0 z-30 overflow-hidden"></div>
                         <!-- 적군 3슬롯 -->
                         <div id="combat-enemies" class="grid grid-cols-3 gap-1.5 z-10"></div>
 
@@ -470,8 +679,9 @@
     }
 
     // 1) 아구몬 & 그레이몬 계열
-    addSp('agumon', '아구몬', 1, 'vaccine', 'dragon', '#f59e0b', '#fbbf24', 110, 34, 20, 22, 22, '꼬마 불꽃', 'single', 12, 1.48, 3, [{to:'greymon',reqLv:12}], '작지만 용감한 파충류형 디지몬.');
+    addSp('agumon', '아구몬', 1, 'vaccine', 'dragon', '#f59e0b', '#fbbf24', 110, 34, 20, 22, 22, '꼬마 불꽃', 'single', 12, 1.48, 3, [{to:'greymon',reqLv:12},{to:'tyranomon',reqLv:12}], '작지만 용감한 파충류형 디지몬.');
     addSp('greymon', '그레이몬', 2, 'vaccine', 'dragon', '#ea580c', '#3b82f6', 190, 62, 38, 30, 26, '메가 플레임', 'single', 18, 1.65, 4, [{to:'metalgreymon',reqLv:26},{to:'skullgreymon',reqLv:26}], '단단한 두개골과 화염을 다루는 공룡형.');
+    addSp('tyranomon', '티라노몬', 2, 'data', 'dragon', '#dc2626', '#facc15', 195, 60, 40, 29, 26, '파이어 블래스트', 'single', 18, 1.64, 4, [{to:'metalgreymon',reqLv:26}], '고대 공룡의 모습을 한 붉은 공룡형 디지몬.');
     addSp('metalgreymon', '메탈그레이몬', 3, 'vaccine', 'dragon', '#f97316', '#94a3b8', 290, 96, 62, 42, 32, '기가 디스트로이어', 'aoe', 28, 1.55, 5, [{to:'wargreymon',reqLv:40}], '몸의 절반을 기계화한 사이보그형.');
     addSp('skullgreymon', '스컬그레이몬', 3, 'virus', 'dragon', '#e2e8f0', '#64748b', 275, 108, 52, 40, 32, '그라운드 제로', 'aoe', 28, 1.62, 5, [{to:'blackwargreymon',reqLv:42}], '투쟁 본능만으로 움직이는 해골형.');
     addSp('wargreymon', '워그레이몬', 4, 'vaccine', 'knight', '#f59e0b', '#e2e8f0', 410, 132, 92, 64, 40, '가이아 포스', 'aoe', 38, 1.82, 6, [], '크롬디지조이드 갑옷을 두른 최강 용전사.');
@@ -499,8 +709,9 @@
     // 4) 플롯트몬 → 가트몬 → 엔젤우몬/레이디데블몬 → 오파니몬/리리스몬 + 마스테몬
     addSp('plotmon', '플롯트몬', 1, 'vaccine', 'beast', '#fef3c7', '#f59e0b', 102, 30, 22, 24, 26, '퍼피 하울링', 'single', 12, 1.44, 3, [{to:'tailmon',reqLv:12}], '성스러운 고리를 품을 잠재력을 지닌 강아지형.');
     addSp('tailmon', '가트몬', 2, 'vaccine', 'beast', '#f8fafc', '#facc15', 175, 56, 40, 38, 30, '고양이 펀치', 'single', 16, 1.68, 4, [{to:'angewomon',reqLv:26},{to:'ladydevimon',reqLv:26}], '작은 체구에 강력한 힘을 숨긴 성수형.');
-    addSp('angewomon', '엔젤우몬', 3, 'vaccine', 'angel', '#f8fafc', '#f472b6', 280, 92, 66, 54, 40, '홀리 애로우', 'heal', 28, 0.42, 5, [{to:'ophanimon',reqLv:40}], '여덟 장의 날개를 지닌 자애의 대천사.');
+    addSp('angewomon', '엔젤우몬', 3, 'vaccine', 'angel', '#f8fafc', '#f472b6', 280, 92, 66, 54, 40, '홀리 애로우', 'heal', 28, 0.42, 5, [{to:'ophanimon',reqLv:40},{to:'holydramon',reqLv:40}], '여덟 장의 날개를 지닌 자애의 대천사.');
     addSp('ophanimon', '오파니몬', 4, 'vaccine', 'angel', '#34d399', '#facc15', 420, 124, 102, 68, 48, '에덴즈 재블린', 'aoe', 38, 1.8, 6, [], '3대 천사 중 한 명인 자비와 사랑의 좌천사.');
+    addSp('holydramon', '홀리드라몬', 4, 'vaccine', 'dragon', '#f472b6', '#facc15', 435, 128, 98, 66, 48, '홀리 플레임', 'aoe', 38, 1.82, 6, [], '4대룡 중 한 마리인 성스러운 분홍빛 신룡.');
     addSp('ladydevimon', '레이디데블몬', 3, 'virus', 'demon', '#1e1b4b', '#f43f5e', 275, 102, 56, 54, 38, '다크니스 웨이브', 'aoe', 28, 1.62, 5, [{to:'lilithmon',reqLv:40}], '고귀하고 잔혹한 어둠의 타천사형.');
     addSp('lilithmon', '리리스몬', 4, 'virus', 'demon', '#701a75', '#f43f5e', 395, 138, 82, 72, 46, '팬텀 페인', 'drain', 36, 2.05, 7, [], '7대 마왕 중 색욕을 관장하는 어둠의 여신.');
     addSp('mastemon', '마스테몬', 5, 'vaccine', 'angel', '#f8fafc', '#a855f7', 555, 168, 128, 88, 56, '카오스 디그레이드', 'aoe', 46, 2.18, 8, [], '엔젤우몬과 레이디데블몬이 융합한 빛과 어둠의 시공 천사.');
@@ -512,8 +723,9 @@
     addSp('seraphimon', '세라피몬', 4, 'vaccine', 'angel', '#38bdf8', '#facc15', 425, 130, 100, 66, 48, '세븐 헤븐즈', 'aoe', 38, 1.84, 6, [], '3대 천사의 수장. 백은의 갑옷을 두른 치천사.');
 
     // 6) 브이몬 & 엑스브이몬 & 웜몬 & 황제드라몬(DM/FM/PM) & 알포스브이드라몬
-    addSp('veemon', '브이몬', 1, 'free', 'dragon', '#2563eb', '#f8fafc', 108, 34, 21, 25, 22, '브이몬 헤드', 'single', 12, 1.48, 3, [{to:'xvmon',reqLv:12},{to:'veedramon',reqLv:12},{to:'magnamon',reqLv:36}], '고대종의 피를 이은 잠재력 넘치는 소룡형.');
+    addSp('veemon', '브이몬', 1, 'free', 'dragon', '#2563eb', '#f8fafc', 108, 34, 21, 25, 22, '브이몬 헤드', 'single', 12, 1.48, 3, [{to:'xvmon',reqLv:12},{to:'fladramon',reqLv:12},{to:'veedramon',reqLv:12},{to:'magnamon',reqLv:36}], '고대종의 피를 이은 잠재력 넘치는 소룡형.');
     addSp('xvmon', '엑스브이몬', 2, 'free', 'dragon', '#1d4ed8', '#ef4444', 188, 62, 38, 36, 26, '엑스 레이저', 'single', 18, 1.66, 4, [{to:'paildramon',reqLv:26}], '가슴의 X자 문양에서 광선을 쏘는 환룡형.');
+    addSp('fladramon', '화염드라몬', 2, 'free', 'dragon', '#dc2626', '#f97316', 186, 65, 36, 38, 26, '파이어 로켓', 'single', 18, 1.7, 4, [{to:'paildramon',reqLv:26}], '용기의 캡슐로 아머 진화한 화염의 마인.');
     addSp('veedramon', '브이드라몬', 2, 'vaccine', 'dragon', '#3b82f6', '#f8fafc', 186, 61, 38, 38, 26, '브이 브레스 애로우', 'single', 18, 1.66, 4, [{to:'aeroveedramon',reqLv:26}], '전설의 고대 환룡형.');
     addSp('aeroveedramon', '에어로브이드라몬', 3, 'vaccine', 'dragon', '#2563eb', '#38bdf8', 282, 95, 60, 56, 34, '브이 윙 블레이드', 'single', 25, 1.96, 5, [{to:'ulforceveedramon',reqLv:40}], '하늘을 제패하는 날개를 얻은 용전사.');
     addSp('ulforceveedramon', '알포스브이드라몬', 4, 'vaccine', 'knight', '#0284c7', '#facc15', 405, 128, 86, 86, 42, '샤이닝 브이 포스', 'aoe', 38, 1.82, 6, [], '로얄 나이츠 최고의 신속을 자랑하는 성기사.');
@@ -521,7 +733,8 @@
     addSp('wormmon', '웜몬', 1, 'free', 'bug', '#22c55e', '#a3e635', 100, 30, 22, 23, 22, '끈끈이 실', 'single', 12, 1.44, 3, [{to:'stingmon',reqLv:12}], '온순하지만 강한 의지를 가진 유충형.');
     addSp('stingmon', '스팅몬', 2, 'free', 'bug', '#15803d', '#facc15', 180, 62, 36, 40, 26, '스파이킹 피니시', 'pierce', 18, 1.68, 4, [{to:'jewelbeemon',reqLv:26}], '날카로운 침과 민첩한 움직임의 암살자형.');
     addSp('jewelbeemon', '쥬얼비몬', 3, 'vaccine', 'bug', '#16a34a', '#e2e8f0', 274, 94, 58, 56, 34, '스파이크 버스터', 'pierce', 25, 1.92, 5, [{to:'grankuwagamon',reqLv:40}], '보석 같은 외갑을 가진 곤충 전사.');
-    addSp('grankuwagamon', '그랜드리스쿠와가몬', 4, 'virus', 'bug', '#14532d', '#facc15', 415, 134, 92, 66, 40, '디멘션 시저', 'pierce', 36, 2.15, 6, [], '차원을 가르는 거대한 턱을 지닌 궁극 곤충.');
+    addSp('grankuwagamon', '그랑쿠와가몬', 4, 'virus', 'bug', '#14532d', '#facc15', 415, 134, 92, 66, 40, '디멘션 시저', 'pierce', 36, 2.15, 6, [{to:'grandiskuwagamon',reqLv:52}], '차원을 가르는 거대한 턱을 지닌 궁극 곤충.');
+    addSp('grandiskuwagamon', '그랜드리스쿠와가몬', 5, 'virus', 'bug', '#0f172a', '#22c55e', 535, 168, 122, 84, 50, '그랜킬러', 'pierce', 44, 2.28, 8, [], '어둠의 숲을 지배하는 X항체 궁극 곤충 전사.');
     addSp('paildramon', '파일드라몬', 3, 'free', 'dragon', '#1e40af', '#22c55e', 285, 96, 64, 46, 34, '데스페라도 블래스터', 'aoe', 28, 1.6, 5, [{to:'imperialdramon_dm',reqLv:38}], '엑스브이몬과 스팅몬의 조그레스 완전체.');
     addSp('imperialdramon_dm', '황제드라몬 DM', 4, 'free', 'dragon', '#1e3a8a', '#ef4444', 410, 126, 92, 64, 40, '메가 데스', 'aoe', 38, 1.82, 6, [{to:'imperialdramon_fm',reqLv:46}], '고대 디지털 월드에 군림했던 궁극의 고대 용형 디지몬.');
     addSp('imperialdramon_fm', '황제드라몬 FM', 4, 'free', 'knight', '#1d4ed8', '#f8fafc', 445, 136, 100, 68, 44, '포지트론 레이저', 'single', 38, 2.22, 7, [{to:'imperialdramon_pm',reqLv:58}], '드래곤 모드의 모든 힘을 해방한 파이터 모드.');
@@ -575,12 +788,17 @@
     // 9) 피코데블몬 / 7대 마왕 / 다크마스터즈 계열
     addSp('demidevimon', '피코데블몬', 1, 'virus', 'demon', '#312e81', '#a855f7', 96, 34, 18, 26, 24, '피코 다트', 'drain', 13, 1.42, 3, [{to:'devimon',reqLv:12}], '어둠의 속삭임을 전하는 소악마형.');
     addSp('devimon', '데블몬', 2, 'virus', 'demon', '#0f172a', '#dc2626', 184, 64, 36, 36, 28, '죽음의 손톱', 'drain', 18, 1.66, 4, [{to:'myotismon',reqLv:26},{to:'neodevimon',reqLv:26}], '검은 톱니바퀴를 조종하는 타천사.');
-    addSp('myotismon', '묘티스몬', 3, 'virus', 'demon', '#4c1d95', '#dc2626', 284, 98, 60, 48, 36, '나이트 레이드', 'drain', 26, 1.88, 5, [{to:'venommyotismon',reqLv:40},{to:'piedmon',reqLv:40}], '어둠의 제왕을 노리는 흡혈귀형.');
-    addSp('neodevimon', '네오데블몬', 3, 'virus', 'demon', '#1e293b', '#ef4444', 280, 100, 58, 50, 34, '길티 클로', 'pierce', 26, 1.95, 5, [{to:'barbamon',reqLv:42},{to:'belphemon_rm',reqLv:42}], '인공적으로 강화된 가면의 타천사.');
-    addSp('venommyotismon', '베놈묘티스몬', 4, 'virus', 'demon', '#7f1d1d', '#f59e0b', 435, 136, 90, 58, 40, '베놈 인퓨즈', 'aoe', 38, 1.84, 6, [], '이성을 잃고 파괴 본능만 남은 야수 마왕.');
+    addSp('myotismon', '묘티스몬', 3, 'virus', 'demon', '#4c1d95', '#dc2626', 284, 98, 60, 48, 36, '나이트 레이드', 'drain', 26, 1.88, 5, [{to:'venommyotismon',reqLv:40},{to:'belialvamdemon',reqLv:42},{to:'piedmon',reqLv:40}], '어둠의 제왕을 노리는 흡혈귀형.');
+    addSp('neodevimon', '네오데블몬', 3, 'virus', 'demon', '#1e293b', '#ef4444', 280, 100, 58, 50, 34, '길티 클로', 'pierce', 26, 1.95, 5, [{to:'barbamon',reqLv:42},{to:'belphemon_sm',reqLv:40}], '인공적으로 강화된 가면의 타천사.');
+    addSp('venommyotismon', '베놈묘티스몬', 4, 'virus', 'demon', '#7f1d1d', '#f59e0b', 435, 136, 90, 58, 40, '베놈 인퓨즈', 'aoe', 38, 1.84, 6, [{to:'belialvamdemon',reqLv:52}], '이성을 잃고 파괴 본능만 남은 야수 마왕.');
+    addSp('belialvamdemon', '마왕몬(베리얼)', 5, 'virus', 'demon', '#4c1d95', '#f43f5e', 535, 166, 118, 80, 50, '팬데모니움 플레임', 'aoe', 46, 2.18, 8, [], '이성과 잔혹함을 모두 되찾은 진정한 어둠의 마왕.');
+    addSp('metalseadramon', '메탈시드라몬', 4, 'data', 'aqua', '#eab308', '#38bdf8', 415, 132, 96, 70, 42, '얼티밋 스트림', 'aoe', 38, 1.84, 6, [], '크롬디지조이드로 전신을 감싼 다크 마스터즈 바다의 지배자.');
+    addSp('pinocchimon', '피노키몬', 4, 'virus', 'plant', '#b45309', '#ef4444', 395, 130, 88, 72, 42, '불릿 해머', 'pierce', 36, 2.14, 6, [], '거짓말과 장난으로 적을 농락하는 다크 마스터즈 숲의 지배자.');
+    addSp('mugendramon', '파워드라몬', 4, 'virus', 'dragon', '#64748b', '#ef4444', 450, 138, 108, 58, 42, '무한 캐논', 'aoe', 38, 1.86, 6, [], '수많은 사이보그 파츠가 결합된 다크 마스터즈 도시의 지배자.');
     addSp('piedmon', '피에몬', 4, 'virus', 'demon', '#1e1b4b', '#f43f5e', 405, 138, 86, 74, 46, '트럼프 소드', 'aoe', 38, 1.86, 6, [], '다크 마스터즈의 수장인 공포의 마인.');
     addSp('barbamon', '바르바몬', 4, 'virus', 'demon', '#78350f', '#f59e0b', 415, 134, 92, 64, 48, '판데모니움 로스트', 'aoe', 38, 1.86, 7, [], '7대 마왕 중 탐욕을 관장하는 마술사.');
     addSp('leviamon', '리바이어몬', 4, 'virus', 'aqua', '#991b1b', '#f97316', 455, 138, 100, 54, 42, '로스트룸', 'aoe', 38, 1.88, 7, [], '7대 마왕 중 질투를 관장하는 심해의 괴수.');
+    addSp('belphemon_sm', '벨페몬 슬립모드', 4, 'virus', 'demon', '#312e81', '#a855f7', 430, 126, 104, 56, 44, '이터널 나이트메어', 'aoe', 38, 1.82, 6, [{to:'belphemon_rm',reqLv:48}], '천 년의 잠에 빠져 있는 7대 마왕 나태의 화신.');
     addSp('belphemon_rm', '벨페몬 레이지 모드', 4, 'virus', 'demon', '#450a0a', '#ef4444', 440, 146, 88, 66, 42, '기프트 오브 다크니스', 'pierce', 38, 2.24, 7, [], '7대 마왕 중 나태를 관장하는 분노의 마신.');
 
     // 10) 학몬 / 도루몬 / 로얄 나이츠 계열
@@ -842,12 +1060,42 @@
     /* =========================================================================
        3. 커스텀 이미지 자동 로드 + 다중 파일명 Fallback + SVG 대체 렌더러
        ========================================================================= */
+    // 사용자 보유 이미지 파일명과 내부 ID가 다른 경우 우선 매핑
+    const IMG_FILE_OVERRIDE = {
+        biyomon: 'piyomon',
+        lillymon: 'lilimon',
+        xvmon: 'exveemon',
+        wargrowlmon: 'megalogrowlmon',
+        gallantmon: 'dukemon',
+        gallantmon_cm: 'dukemon_cm',
+        megagargomon: 'saintgargomon',
+        demidevimon: 'picodevimon',
+        myotismon: 'vamdemon',
+        venommyotismon: 'venomvamdemon',
+        piedmon: 'piemon',
+        metalgreymon_virus: 'metalgreymon_b',
+        blackweregarurumon: 'weregarurumon_b'
+    };
+
+    function getImgFileName(id) {
+        return IMG_FILE_OVERRIDE[id] || id;
+    }
+
     const IMAGE_FALLBACKS = {
+        biyomon: ['biyomon'],
+        lillymon: ['lillymon'],
+        xvmon: ['xvmon'],
         growlmon: ['growmon'],
-        wargrowlmon: ['megalogrowlmon', 'megalogrowmon'],
-        gallantmon: ['dukemon'],
-        gallantmon_cm: ['dukemon_cm', 'dukemon_crimson'],
-        metalgreymon_virus: ['metalgreymon_v', 'metalgreymon_blue'],
+        wargrowlmon: ['wargrowlmon', 'megalogrowmon'],
+        gallantmon: ['gallantmon'],
+        gallantmon_cm: ['gallantmon_cm', 'dukemon_crimson'],
+        megagargomon: ['megagargomon'],
+        demidevimon: ['demidevimon'],
+        myotismon: ['myotismon'],
+        venommyotismon: ['venommyotismon'],
+        piedmon: ['piedmon'],
+        metalgreymon_virus: ['metalgreymon_virus', 'metalgreymon_v', 'metalgreymon_blue'],
+        blackweregarurumon: ['blackweregarurumon'],
         imperialdramon_dm: ['imperialdramon'],
         moonmillenniummon: ['moon_millenniummon']
     };
@@ -887,9 +1135,10 @@
     function renderDigimonVisual(species, size) {
         const d = typeof species === 'string' ? getSpecies(species) : (species || getSpecies('agumon'));
         const style = size ? `width:${size}px;height:${size}px;` : 'width:100%;height:100%;';
+        const primaryFile = getImgFileName(d.id);
         const fbList = (IMAGE_FALLBACKS[d.id] || []).join(',');
         return `<div class="relative flex items-center justify-center shrink-0" style="${style}">
-            <img src="./images/${d.id}.png" data-fb="${fbList}" data-fb-idx="0" alt="${d.name}" class="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.75)]" onerror="handleDigimonImgError(this)" />
+            <img src="./images/${primaryFile}.png" data-fb="${fbList}" data-fb-idx="0" alt="${d.name}" class="w-full h-full object-contain drop-shadow-[0_3px_8px_rgba(0,0,0,0.75)]" onerror="handleDigimonImgError(this)" />
             <div class="w-full h-full" style="display:none;">${getDigimonSVG(d.id)}</div>
         </div>`;
     }
@@ -1583,20 +1832,24 @@
         }
 
         if (isSkill && usedSkill && usedSkill.type === 'heal') {
+            const healTheme = getSkillTheme(usedSkill, sp);
+            triggerSkillCastFX(actor, usedSkill, healTheme);
             const team = actor.side === 'ally' ? getActiveAllies().filter(u => u.alive) : battle.enemies.filter(u => u.alive);
             team.forEach(t => {
                 const healAmt = Math.max(10, Math.floor(t.maxHp * usedSkill.mult));
                 if (t.side === 'ally' && t.ref) {
                     t.ref.hp = Math.min(t.maxHp, t.ref.hp + healAmt);
-                    spawnCombatPopup(`ally-card-${t.idx}`, `+${healAmt}`, 'text-emerald-300');
+                    spawnThematicImpact(`ally-card-${t.idx}`, 'heal', usedSkill);
+                    spawnCombatPopup(`ally-card-${t.idx}`, `+${healAmt}`, 'text-emerald-300', true);
                 } else {
                     t.hp = Math.min(t.maxHp, t.hp + healAmt);
-                    spawnCombatPopup(`enemy-card-${t.idx}`, `+${healAmt}`, 'text-emerald-300');
+                    spawnThematicImpact(`enemy-card-${t.idx}`, 'heal', usedSkill);
+                    spawnCombatPopup(`enemy-card-${t.idx}`, `+${healAmt}`, 'text-emerald-300', true);
                 }
             });
             setCombatLog(`💚 <span class="font-bold text-emerald-300">${actor.name}</span>의 ${usedSkill.name}! 아군 체력 회복!`);
             renderCombatUI();
-            setTimeout(() => nextTurn(), 540);
+            setTimeout(() => nextTurn(), 600);
             return;
         }
 
@@ -1624,7 +1877,8 @@
             }
         }
 
-        const actorCard = document.getElementById(`${actor.side}-card-${actor.idx}`);
+        const actorCardId = `${actor.side}-card-${actor.idx}`;
+        const actorCard = document.getElementById(actorCardId);
         if (actorCard) {
             const cls = actor.side === 'ally' ? 'anim-lunge-up' : 'anim-lunge-down';
             actorCard.classList.remove(cls);
@@ -1632,10 +1886,22 @@
             actorCard.classList.add(cls);
         }
 
+        const skillTheme = (isSkill && usedSkill) ? getSkillTheme(usedSkill, sp) : null;
+        if (isSkill && usedSkill) {
+            triggerSkillCastFX(actor, usedSkill, skillTheme);
+            spawnSkillTravelFX(actorCardId, targets, skillTheme, usedSkill);
+        }
+
         let totalDmg = 0;
         let anyAllyKO = false;
+        const impactDelay = isSkill ? 260 : 130;
 
         setTimeout(() => {
+            if (isSkill && usedSkill) {
+                triggerArenaShake();
+                if (usedSkill.type === 'aoe') spawnArenaAoeWave(actor.side, skillTheme);
+            }
+
             targets.forEach(t => {
                 const mult = isSkill && usedSkill ? usedSkill.mult : 1.0;
                 const attrRes = getAttrMult(actor.attr, t.attr);
@@ -1647,16 +1913,21 @@
                 const dmg = Math.max(1, Math.floor(raw * attrRes.mult * (isCrit ? 1.5 : 1.0) * guardMult * variance));
                 totalDmg += dmg;
 
+                const tCardId = `${t.side}-card-${t.idx}`;
                 if (t.side === 'ally' && t.ref) {
                     t.ref.hp = Math.max(0, t.ref.hp - dmg);
                     if (t.ref.hp <= 0) anyAllyKO = true;
-                    triggerCardHit(`ally-card-${t.idx}`);
-                    spawnCombatPopup(`ally-card-${t.idx}`, `${isCrit ? 'CRIT! ' : ''}-${dmg}${attrRes.tag ? ' ' + attrRes.tag : ''}`, isCrit ? 'text-amber-300' : 'text-rose-400');
+                    triggerCardHit(tCardId);
+                    if (isSkill && usedSkill) spawnThematicImpact(tCardId, skillTheme, usedSkill);
+                    else spawnHitEffect(tCardId, 'slash');
+                    spawnCombatPopup(tCardId, `${isCrit ? 'CRIT! ' : ''}-${dmg}${attrRes.tag ? ' ' + attrRes.tag : ''}`, isCrit ? 'text-amber-300' : (isSkill ? 'text-fuchsia-300' : 'text-rose-400'), isSkill);
                 } else {
                     t.hp = Math.max(0, t.hp - dmg);
                     if (t.hp <= 0) t.alive = false;
-                    triggerCardHit(`enemy-card-${t.idx}`);
-                    spawnCombatPopup(`enemy-card-${t.idx}`, `${isCrit ? 'CRIT! ' : ''}-${dmg}${attrRes.tag ? ' ' + attrRes.tag : ''}`, isCrit ? 'text-amber-300' : 'text-white');
+                    triggerCardHit(tCardId);
+                    if (isSkill && usedSkill) spawnThematicImpact(tCardId, skillTheme, usedSkill);
+                    else spawnHitEffect(tCardId, 'slash');
+                    spawnCombatPopup(tCardId, `${isCrit ? 'CRIT! ' : ''}-${dmg}${attrRes.tag ? ' ' + attrRes.tag : ''}`, isCrit ? 'text-amber-300' : (isSkill ? 'text-cyan-200' : 'text-white'), isSkill);
                 }
             });
 
@@ -1664,9 +1935,11 @@
                 const heal = Math.max(4, Math.floor(totalDmg * 0.45));
                 if (actor.side === 'ally' && actor.ref && actor.ref.hp > 0) {
                     actor.ref.hp = Math.min(actor.maxHp, actor.ref.hp + heal);
+                    spawnThematicImpact(`ally-card-${actor.idx}`, 'heal', usedSkill);
                     spawnCombatPopup(`ally-card-${actor.idx}`, `+${heal}`, 'text-emerald-300');
                 } else if (actor.side === 'enemy' && actor.alive) {
                     actor.hp = Math.min(actor.maxHp, actor.hp + heal);
+                    spawnThematicImpact(`enemy-card-${actor.idx}`, 'heal', usedSkill);
                     spawnCombatPopup(`enemy-card-${actor.idx}`, `+${heal}`, 'text-emerald-300');
                 }
             }
@@ -1685,8 +1958,56 @@
                 }
             }
 
-            setTimeout(() => nextTurn(), 520);
-        }, 160);
+            setTimeout(() => nextTurn(), isSkill ? 620 : 460);
+        }, impactDelay);
+    }
+
+    // 스킬명 & 타입을 분석해 테마(화염·얼음·번개·성광·암흑·참격·빔·식물·치유) 자동 매칭
+    const SKILL_THEME_STYLE = {
+        fire:      { icon: '🔥', primary: '#f97316', secondary: '#fde047', flash: 'radial-gradient(circle, rgba(249,115,22,0.55), transparent 72%)', banner: 'from-orange-600/95 via-red-600/95 to-amber-500/95 border-amber-200' },
+        ice:       { icon: '❄️', primary: '#38bdf8', secondary: '#e0f2fe', flash: 'radial-gradient(circle, rgba(56,189,248,0.5), transparent 72%)',  banner: 'from-sky-600/95 via-cyan-500/95 to-blue-600/95 border-cyan-200' },
+        lightning: { icon: '⚡', primary: '#facc15', secondary: '#38bdf8', flash: 'radial-gradient(circle, rgba(250,204,21,0.52), transparent 72%)', banner: 'from-amber-500/95 via-yellow-500/95 to-sky-500/95 border-yellow-100' },
+        holy:      { icon: '✨', primary: '#fde047', secondary: '#ffffff', flash: 'radial-gradient(circle, rgba(254,240,138,0.55), transparent 72%)', banner: 'from-amber-400/95 via-yellow-300/95 to-sky-400/95 border-white' },
+        dark:      { icon: '🌑', primary: '#a855f7', secondary: '#f43f5e', flash: 'radial-gradient(circle, rgba(147,51,234,0.55), transparent 72%)',  banner: 'from-purple-900/95 via-fuchsia-800/95 to-rose-700/95 border-fuchsia-300' },
+        blade:     { icon: '⚔️', primary: '#f8fafc', secondary: '#38bdf8', flash: 'radial-gradient(circle, rgba(226,232,240,0.42), transparent 72%)', banner: 'from-slate-700/95 via-sky-600/95 to-indigo-600/95 border-sky-200' },
+        beam:      { icon: '☄️', primary: '#38bdf8', secondary: '#818cf8', flash: 'radial-gradient(circle, rgba(99,102,241,0.52), transparent 72%)',  banner: 'from-indigo-600/95 via-sky-500/95 to-cyan-500/95 border-cyan-200' },
+        plant:     { icon: '🌿', primary: '#22c55e', secondary: '#f472b6', flash: 'radial-gradient(circle, rgba(34,197,94,0.48), transparent 72%)',   banner: 'from-emerald-600/95 via-green-500/95 to-pink-500/95 border-emerald-200' },
+        heal:      { icon: '💚', primary: '#34d399', secondary: '#fef08a', flash: 'radial-gradient(circle, rgba(52,211,153,0.48), transparent 72%)',  banner: 'from-emerald-600/95 via-teal-500/95 to-cyan-500/95 border-emerald-200' }
+    };
+
+    function getSkillTheme(skill, sp) {
+        if (!skill) return 'beam';
+        if (skill.type === 'heal') return 'heal';
+        const n = skill.name || '';
+        if (/불꽃|플레임|파이어|인페르노|버닝|화염|코로나|메테오|솔 |태양|플레어|샐러맨더|염룡|가이아|헬파이어|귀화구|폭염|노바/.test(n)) return 'fire';
+        if (/아이스|블리자드|코큐토스|프로스트|아크틱|글레이셔|아이시클|아쿠아|타이달|티어|물고기|딥 프레셔/.test(n)) return 'ice';
+        if (/번개|썬더|선더|볼트|라이트닝|플라즈마|스파크|일렉트릭|팔뢰신|포지트론/.test(n)) return 'lightning';
+        if (/홀리|헤븐즈|세븐|성광|성검|천상|에덴|스타라이트|샤이닝|아미다라|세라핌|디바인|세이크리드|만다라|루나|문 |아르테미스|성스러운|그랜드 크로스|테스타먼트|세피로트/.test(n)) return 'holy';
+        if (/다크|암흑|죽음|데스|헬즈|헬 |어비스|팬텀|나이트메어|카오스|메기도|퍼거토리얼|베놈|포이즌|커스|길티|블러디|타임|디멘션|크로노|나자르|그랑 데스|블랙|어둠|드레인|지하드/.test(n)) return 'dark';
+        if (/덩굴|플라워|페탈|리프|쏜|손 윕|바인|네이처|치쿠치쿠/.test(n)) return 'plant';
+        if (/소드|블레이드|세이버|슬래시|네일|클로|엣지|검|참|혼|스팅|펀치|킥|팽|시저|토네이도|윙|윕|랜스|스피어|창|해머|너클|트릭|크러시|크램|어택|러시|다이브|철권|브레이커|날개|눈빛/.test(n)) return 'blade';
+        if (/캐논|레이저|블래스터|포스|샷|빔|버스트|애로우|임팩트|디스트로이어|아토믹|웨이브|배럴|건|포톤|작살|공기팡|개틀링|슬링거|레커|스톰|하울링|로어/.test(n)) return 'beam';
+        if (skill.type === 'drain') return 'dark';
+        if (skill.type === 'pierce') return 'blade';
+        if (sp && sp.shape === 'angel') return 'holy';
+        if (sp && sp.shape === 'demon') return 'dark';
+        if (sp && sp.shape === 'plant') return 'plant';
+        if (sp && sp.shape === 'aqua') return 'ice';
+        return 'beam';
+    }
+
+    function getCardCenterInArena(cardId) {
+        const arena = document.getElementById('combat-arena');
+        const card = document.getElementById(cardId);
+        if (!arena || !card) return null;
+        const aRect = arena.getBoundingClientRect();
+        const cRect = card.getBoundingClientRect();
+        return {
+            x: (cRect.left - aRect.left) + cRect.width / 2,
+            y: (cRect.top - aRect.top) + cRect.height / 2,
+            w: aRect.width,
+            h: aRect.height
+        };
     }
 
     function triggerCardHit(elId) {
@@ -1697,11 +2018,214 @@
         el.classList.add('anim-hit');
     }
 
-    function spawnCombatPopup(cardId, text, colorCls) {
+    function triggerArenaShake() {
+        const arena = document.getElementById('combat-arena');
+        if (!arena) return;
+        arena.classList.remove('anim-arena-shake');
+        void arena.offsetWidth;
+        arena.classList.add('anim-arena-shake');
+    }
+
+    function triggerSkillCastFX(actor, skill, themeKey) {
+        const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
+        const actorCard = document.getElementById(`${actor.side}-card-${actor.idx}`);
+        if (actorCard) {
+            actorCard.classList.remove('anim-skill-cast');
+            void actorCard.offsetWidth;
+            actorCard.classList.add('anim-skill-cast');
+        }
+        const layer = document.getElementById('combat-fx-layer');
+        if (!layer) return;
+
+        // 아레나 테마 플래시
+        const flash = document.createElement('div');
+        flash.className = 'fx-arena-flash';
+        flash.style.background = theme.flash;
+        layer.appendChild(flash);
+        setTimeout(() => flash.remove(), 450);
+
+        // 스킬명 & 테마 아이콘 컷인 배너
+        const banner = document.createElement('div');
+        banner.className = `fx-skill-banner px-3.5 py-1 rounded-full bg-gradient-to-r ${theme.banner} border shadow-[0_0_22px_rgba(0,0,0,0.65)] flex items-center gap-1.5`;
+        banner.innerHTML = `<span class="text-[10px] font-black px-1.5 py-0.2 rounded bg-black/40 text-white">${SKILL_TYPE_LABEL[skill.type] || '스킬'}</span><span class="text-xs font-black text-white drop-shadow tracking-tight">${theme.icon} ${skill.name}!</span>`;
+        layer.appendChild(banner);
+        setTimeout(() => banner.remove(), 650);
+    }
+
+    // 시전자 → 대상(들)으로 날아가는 빔 / 번개 / 투사체 연출
+    function spawnSkillTravelFX(actorCardId, targets, themeKey, skill) {
+        const layer = document.getElementById('combat-fx-layer');
+        const from = getCardCenterInArena(actorCardId);
+        if (!layer || !from || !targets || targets.length === 0) return;
+        const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
+
+        targets.forEach(t => {
+            const to = getCardCenterInArena(`${t.side}-card-${t.idx}`);
+            if (!to) return;
+
+            if (themeKey === 'beam' || themeKey === 'holy' || themeKey === 'lightning') {
+                const svgNS = 'http://www.w3.org/2000/svg';
+                const svg = document.createElementNS(svgNS, 'svg');
+                svg.setAttribute('class', 'fx-beam-svg');
+                svg.setAttribute('viewBox', `0 0 ${from.w} ${from.h}`);
+
+                if (themeKey === 'lightning') {
+                    // 하늘에서 내리꽂히는 지그재그 번개 + 시전자 연결 방전
+                    const mid1x = to.x + (Math.random() * 24 - 12);
+                    const mid2x = to.x + (Math.random() * 24 - 12);
+                    const pts = `${to.x},0 ${mid1x},${to.y * 0.35} ${mid2x},${to.y * 0.7} ${to.x},${to.y}`;
+                    svg.innerHTML = `
+                        <polyline points="${pts}" fill="none" stroke="${theme.primary}" stroke-width="11" stroke-linejoin="round" opacity="0.65" class="fx-beam-line" />
+                        <polyline points="${pts}" fill="none" stroke="#ffffff" stroke-width="4" stroke-linejoin="round" class="fx-beam-line" />`;
+                } else {
+                    // 시전자에서 대상으로 쏘는 굵은 레이저/성광 빔
+                    svg.innerHTML = `
+                        <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="${theme.primary}" stroke-width="16" opacity="0.7" class="fx-beam-line" />
+                        <line x1="${from.x}" y1="${from.y}" x2="${to.x}" y2="${to.y}" stroke="#ffffff" stroke-width="5" class="fx-beam-line" />`;
+                }
+                layer.appendChild(svg);
+                setTimeout(() => svg.remove(), 460);
+            } else if (themeKey !== 'blade') {
+                // 화염구 / 얼음 결정 / 암흑 구체 / 꽃잎 구체 투사체 발사
+                const proj = document.createElement('div');
+                proj.className = 'fx-projectile';
+                proj.style.left = `${from.x}px`;
+                proj.style.top = `${from.y}px`;
+                proj.style.setProperty('--dx', `${to.x - from.x}px`);
+                proj.style.setProperty('--dy', `${to.y - from.y}px`);
+                proj.style.background = `radial-gradient(circle, #ffffff 0%, ${theme.secondary} 32%, ${theme.primary} 68%, transparent 78%)`;
+                proj.style.boxShadow = `0 0 22px ${theme.primary}, 0 0 10px ${theme.secondary}`;
+                layer.appendChild(proj);
+                setTimeout(() => proj.remove(), 290);
+            }
+        });
+    }
+
+    // 대상 위치에 스킬 테마별 대형 SVG 임팩트 생성
+    function spawnThematicImpact(cardId, themeKey, skill) {
+        const layer = document.getElementById('combat-fx-layer');
+        const pos = getCardCenterInArena(cardId);
+        if (!layer || !pos) return;
+        const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
+
+        // 1) 공통 확장 충격파 링
+        const ring = document.createElement('div');
+        ring.className = 'fx-shock-ring';
+        ring.style.left = `${pos.x}px`;
+        ring.style.top = `${pos.y}px`;
+        ring.style.border = `3.5px solid ${theme.primary}`;
+        ring.style.boxShadow = `0 0 22px ${theme.primary}, inset 0 0 14px ${theme.secondary}`;
+        layer.appendChild(ring);
+        setTimeout(() => ring.remove(), 480);
+
+        // 2) 테마별 전용 대형 SVG 이펙트
+        const wrap = document.createElement('div');
+        wrap.className = themeKey === 'blade' ? 'fx-impact-slash' : 'fx-impact-wrap';
+        wrap.style.left = `${pos.x}px`;
+        wrap.style.top = `${pos.y}px`;
+
+        let svgContent = '';
+        if (themeKey === 'fire') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(249,115,22,0.95)]">
+                <path d="M60 8 C72 28 96 34 90 62 C104 54 108 78 92 94 C78 108 42 108 28 94 C12 78 16 52 32 60 C24 34 48 26 60 8 Z" fill="#f97316" opacity="0.92"/>
+                <path d="M60 24 C68 42 82 48 78 68 C84 78 74 94 60 94 C46 94 36 78 42 68 C38 48 52 42 60 24 Z" fill="#fde047"/>
+                <circle cx="60" cy="68" r="14" fill="#ffffff"/>
+            </svg>`;
+        } else if (themeKey === 'ice') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(56,189,248,0.95)]">
+                <polygon points="60,6 72,44 112,60 72,76 60,114 48,76 8,60 48,44" fill="#38bdf8" opacity="0.9"/>
+                <polygon points="60,20 68,48 96,60 68,72 60,100 52,72 24,60 52,48" fill="#e0f2fe"/>
+                <polygon points="24,24 54,50 48,58" fill="#ffffff" opacity="0.9"/>
+                <polygon points="96,24 66,50 72,58" fill="#ffffff" opacity="0.9"/>
+                <polygon points="24,96 54,70 48,62" fill="#ffffff" opacity="0.9"/>
+                <polygon points="96,96 66,70 72,62" fill="#ffffff" opacity="0.9"/>
+            </svg>`;
+        } else if (themeKey === 'lightning') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(250,204,21,0.98)]">
+                <polygon points="72,6 32,62 56,62 42,114 90,52 64,52" fill="#facc15" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+                <circle cx="60" cy="60" r="22" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="10 6"/>
+            </svg>`;
+        } else if (themeKey === 'holy') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(254,240,138,0.98)]">
+                <path d="M60 4 L68 52 L116 60 L68 68 L60 116 L52 68 L4 60 L52 52 Z" fill="#fef08a"/>
+                <path d="M60 18 L64 56 L102 60 L64 64 L60 102 L56 64 L18 60 L56 56 Z" fill="#ffffff"/>
+                <circle cx="60" cy="60" r="30" fill="none" stroke="#fde047" stroke-width="3.5"/>
+            </svg>`;
+        } else if (themeKey === 'dark') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(168,85,247,0.98)]">
+                <circle cx="60" cy="60" r="42" fill="#3b0764" opacity="0.82"/>
+                <circle cx="60" cy="60" r="34" fill="none" stroke="#f43f5e" stroke-width="5" stroke-dasharray="16 8"/>
+                <path d="M18 30 L102 90 M102 30 L18 90" stroke="#e879f9" stroke-width="7" stroke-linecap="round"/>
+                <circle cx="60" cy="60" r="14" fill="#090d16" stroke="#f43f5e" stroke-width="3"/>
+            </svg>`;
+        } else if (themeKey === 'blade') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(56,189,248,0.98)]">
+                <path d="M14 20 Q60 48 106 100 Q54 64 14 20 Z" fill="#ffffff" stroke="#38bdf8" stroke-width="2.5"/>
+                <path d="M106 20 Q60 48 14 100 Q66 64 106 20 Z" fill="#e0f2fe" stroke="#facc15" stroke-width="2.5"/>
+                <circle cx="60" cy="60" r="10" fill="#ffffff"/>
+            </svg>`;
+        } else if (themeKey === 'plant') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(34,197,94,0.95)]">
+                <circle cx="60" cy="24" r="14" fill="#f472b6"/><circle cx="92" cy="48" r="14" fill="#22c55e"/>
+                <circle cx="80" cy="88" r="14" fill="#f472b6"/><circle cx="40" cy="88" r="14" fill="#22c55e"/>
+                <circle cx="28" cy="48" r="14" fill="#4ade80"/>
+                <circle cx="60" cy="60" r="16" fill="#fef08a"/>
+            </svg>`;
+        } else if (themeKey === 'heal') {
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_16px_rgba(52,211,153,0.95)]">
+                <rect x="49" y="20" width="22" height="80" rx="6" fill="#34d399" stroke="#ffffff" stroke-width="2.5"/>
+                <rect x="20" y="49" width="80" height="22" rx="6" fill="#34d399" stroke="#ffffff" stroke-width="2.5"/>
+                <circle cx="28" cy="28" r="5" fill="#fef08a"/><circle cx="92" cy="30" r="6" fill="#fef08a"/>
+                <circle cx="90" cy="92" r="5" fill="#a7f3d0"/>
+            </svg>`;
+        } else {
+            // beam / energy explosion
+            svgContent = `<svg viewBox="0 0 120 120" class="w-full h-full drop-shadow-[0_0_18px_rgba(56,189,248,0.98)]">
+                <polygon points="60,4 72,38 108,24 84,56 116,74 78,78 82,114 58,86 30,110 42,74 6,66 40,52 20,20 52,38" fill="#38bdf8" opacity="0.92"/>
+                <circle cx="60" cy="60" r="24" fill="#e0f2fe"/>
+                <circle cx="60" cy="60" r="13" fill="#ffffff"/>
+            </svg>`;
+        }
+
+        wrap.innerHTML = svgContent;
+        layer.appendChild(wrap);
+        setTimeout(() => wrap.remove(), 540);
+    }
+
+    function spawnHitEffect(cardId, fxType) {
+        const card = document.getElementById(cardId);
+        if (!card) return;
+        const fx = document.createElement('div');
+        const map = {
+            slash: 'fx-slash',
+            burst: 'fx-burst',
+            pierce: 'fx-pierce',
+            drain: 'fx-drain',
+            heal: 'fx-heal'
+        };
+        fx.className = `fx-overlay-item ${map[fxType] || 'fx-slash'}`;
+        card.appendChild(fx);
+        setTimeout(() => fx.remove(), 460);
+    }
+
+    function spawnArenaAoeWave(actorSide, themeKey) {
+        const layer = document.getElementById('combat-fx-layer');
+        if (!layer) return;
+        const theme = SKILL_THEME_STYLE[themeKey] || SKILL_THEME_STYLE.beam;
+        const wave = document.createElement('div');
+        wave.className = 'fx-overlay-item fx-aoe-wave';
+        wave.style.top = actorSide === 'ally' ? '26%' : '74%';
+        wave.style.borderColor = theme.primary;
+        wave.style.boxShadow = `0 0 32px ${theme.primary}`;
+        layer.appendChild(wave);
+        setTimeout(() => wave.remove(), 560);
+    }
+
+    function spawnCombatPopup(cardId, text, colorCls, isBig = false) {
         const card = document.getElementById(cardId);
         if (!card) return;
         const pop = document.createElement('div');
-        pop.className = `dmg-float text-[11px] ${colorCls}`;
+        pop.className = `dmg-float ${isBig ? 'text-[14px]' : 'text-[11px]'} ${colorCls}`;
         pop.textContent = text;
         card.appendChild(pop);
         pop.addEventListener('animationend', () => pop.remove());
@@ -2206,26 +2730,6 @@
         renderAll();
     }
 
-    function executeJogress(toId, uidA, uidB) {
-        if (!state.run) return;
-        const mA = state.run.party.find(x => x.uid === uidA);
-        const mB = state.run.party.find(x => x.uid === uidB);
-        if (!mA || !mB || !SPECIES_DB[toId]) return;
-        mA.speciesId = toId;
-        mA.lv = Math.max(mA.lv, mB.lv);
-        mA.talent = Math.min(MAX_TALENT, Math.max(mA.talent, mB.talent) + 12);
-        const st = calcMemberStats(mA);
-        mA.hp = st.maxHp;
-        mA.sp = st.maxSp;
-        state.run.party = state.run.party.filter(x => x.uid !== uidB);
-        ui.selectedRunMonUid = mA.uid;
-        unlockDex(toId);
-        saveGame();
-        showToast(`🌟 조그레스 진화! ${getSpecies(toId).name} 탄생! (재능 +12)`);
-        if (draftState.active) renderDraftModal();
-        renderAll();
-    }
-
     function confirmReleaseRunMon(uid) {
         if (!state.run || state.run.party.length <= 1) {
             showToast('최소 1마리의 디지몬은 파티에 남아있어야 합니다!');
@@ -2673,13 +3177,13 @@
         const sp = getSpecies(id);
         const at = ATTR_INFO[sp.attr];
         const evoStr = sp.evos.length > 0 ? sp.evos.map(e => `${getSpecies(e.to).name}(Lv.${e.reqLv})`).join(', ') : '최종 형태';
-        const fbInfo = IMAGE_FALLBACKS[sp.id] ? ` (대체: ${IMAGE_FALLBACKS[sp.id].map(x => x + '.png').join(', ')})` : '';
+        const imgFile = getImgFileName(sp.id);
         showModal(
             `${at.icon} ${sp.name} (${STAGE_NAME[sp.stage]})`,
             `<div class="flex items-center gap-3 mb-3">
                 ${renderDigimonVisual(sp, 64)}
                 <div>
-                    <div class="text-xs font-bold text-cyan-300">ID: ${sp.id}.png${fbInfo}</div>
+                    <div class="text-xs font-bold text-cyan-300">파일: images/${imgFile}.png</div>
                     <div class="text-[11px] text-slate-300 mt-0.5">${sp.desc}</div>
                 </div>
             </div>
@@ -2699,7 +3203,7 @@
     }
 
     function openImageListModal() {
-        const lines = SPECIES_LIST.map(s => `${s.name} -> images/${s.id}.png`);
+        const lines = SPECIES_LIST.map(s => `${s.name} -> images/${getImgFileName(s.id)}.png`);
         showModal(
             `🖼️ 커스텀 이미지 ID 목록 (${SPECIES_LIST.length}종)`,
             `<p class="text-[11px] text-slate-400 mb-2"><code>images/</code> 폴더에 아래 파일명으로 PNG를 넣으면 자동 표시됩니다.</p>
@@ -2710,7 +3214,7 @@
     }
 
     function copyImageListText() {
-        const text = SPECIES_LIST.map(s => `${s.name}\timages/${s.id}.png`).join('\n');
+        const text = SPECIES_LIST.map(s => `${s.name}\timages/${getImgFileName(s.id)}.png`).join('\n');
         if (navigator.clipboard && navigator.clipboard.writeText) {
             navigator.clipboard.writeText(text).then(() => showToast(`📋 ${SPECIES_LIST.length}종 이미지 파일명 복사 완료!`)).catch(() => showToast('복사 권한이 필요합니다.'));
         } else {
