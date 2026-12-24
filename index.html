@@ -374,9 +374,11 @@
             <h3 id="go-title" class="text-xl font-black text-cyan-300 mb-1">런 종료</h3>
             <p id="go-subtitle" class="text-xs text-slate-300 mb-4"></p>
             <div id="go-summary-box" class="bg-slate-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 mb-4 flex flex-col gap-1.5"></div>
-            <button onclick="finishRunToLobby()" class="cyber-btn w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-black text-sm">
-                로비로 복귀
-            </button>
+            <div id="go-actions" class="flex flex-col gap-2">
+                <button onclick="finishRunToLobby()" class="cyber-btn w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-black text-sm">
+                    로비로 복귀
+                </button>
+            </div>
         </div>
     </div>
 
@@ -855,12 +857,38 @@
         'patamon', 'tentomon', 'demidevimon', 'impmon', 'gomamon'
     ];
 
+    // 루체몬 계열은 일반 바이옴 풀에서 제외하고 1% 초희귀 보정으로만 등장 + 전 라인 디지몬 다양화
     const BIOMES = [
-        { name: '파일 섬 초원', pool: ['agumon','gabumon','patamon','plotmon','tentomon','biyomon','palmon','gomamon','veemon','guilmon','wormmon','lopmon','gaomon','betamon','monodramon','dracomon','lucemon'], bosses: ['greymon','garurumon','angemon','tailmon','kabuterimon','xvmon','growlmon','devimon','gaogamon','seadramon','lucemon'] },
-        { name: '서버 대륙 사막', pool: ['greymon','garurumon','tyranomon','angemon','tailmon','kabuterimon','birdramon','togemon','ikkakumon','xvmon','fladramon','growlmon','kyubimon','gargomon','turuiemon','gaogamon','strikedramon','coredramon_blue','coredramon_green','devimon','wizardmon','lucemon'], bosses: ['metalgreymon','weregarurumon','holyangemon','angewomon','paildramon','wargrowlmon','taomon','rapidmon','antylamon','machgaogamon','myotismon','lucemon_fm'] },
-        { name: '다크 에리어 심연', pool: ['metalgreymon','skullgreymon','weregarurumon','holyangemon','angewomon','atlurkabuterimon','zudomon','paildramon','wargrowlmon','ladydevimon','myotismon','baalmon','dorugreymon','saviorhackmon','metalgreymon_virus','blackweregarurumon','infermon','kimeramon','lucemon_fm'], bosses: ['venommyotismon','lilithmon','barbamon','leviamon','belphemon_sm','pinocchimon','mugendramon','piedmon','beelzemon','blackwargreymon','lucemon_fm'] },
-        { name: '올림푸스 신전', pool: ['coronamon','lunamon','firamon','lekismon','flaremon','crescemon','agnimon','wolfmon','vritramon','garmmon','cherubimon_good','justimon','lucemon_fm'], bosses: ['apollomon','dianamon','ophanimon','seraphimon','cherubimon_good','kaisergreymon','magnagarurumon','lucemon_fm'] },
-        { name: '창세와 종말', pool: ['imperialdramon_dm','imperialdramon_fm','shinegreymon','miragegaogamon','siriusmon','wargreymon','metalgarurumon','rosemon','hououmon','vikemon','slayerdramon','breakdramon','lucemon_fm'], bosses: ['mastemon','omegamon_mm','susanoomon','gracenovamon','imperialdramon_pm','shinegreymon_bm','miragegaogamon_bm','examon','jesmon_gx','armageddemon','lucemon_sm'] }
+        {
+            name: '파일 섬 초원',
+            stages: [1, 2],
+            pool: ['agumon','gabumon','patamon','plotmon','tentomon','biyomon','palmon','gomamon','veemon','guilmon','renamon','terriermon','lopmon','gaomon','betamon','monodramon','dracomon','demidevimon','impmon','dorumon','hackmon','blackagumon','blackgabumon','wormmon','agumon_savers','gammamon','coronamon','lunamon','keramon'],
+            bosses: ['greymon','tyranomon','garurumon','angemon','tailmon','kabuterimon','birdramon','togemon','ikkakumon','xvmon','fladramon','veedramon','growlmon','kyubimon','gargomon','turuiemon','gaogamon','seadramon','strikedramon','coredramon_blue','coredramon_green','devimon','wizardmon','dorugamon','baohackmon','blackgreymon','blackgarurumon','stingmon','geogreymon','betelgammamon','firamon','lekismon','chrysalimon']
+        },
+        {
+            name: '서버 대륙 사막',
+            stages: [2, 3],
+            pool: ['greymon','tyranomon','garurumon','angemon','tailmon','kabuterimon','birdramon','togemon','ikkakumon','xvmon','fladramon','veedramon','growlmon','kyubimon','gargomon','turuiemon','gaogamon','seadramon','strikedramon','coredramon_blue','coredramon_green','devimon','wizardmon','dorugamon','baohackmon','blackgreymon','blackgarurumon','stingmon','geogreymon','agnimon','wolfmon','betelgammamon','firamon','lekismon','chrysalimon'],
+            bosses: ['metalgreymon','skullgreymon','weregarurumon','holyangemon','angewomon','atlurkabuterimon','garudamon','lillymon','zudomon','aeroveedramon','paildramon','wargrowlmon','taomon','rapidmon','antylamon','machgaogamon','megaseadramon','cyberdramon','wingdramon','groundramon','myotismon','ladydevimon','baalmon','dorugreymon','saviorhackmon','metalgreymon_virus','blackweregarurumon','jewelbeemon','rizegreymon','vritramon','garmmon','canoweissmon','flaremon','crescemon','infermon','kimeramon']
+        },
+        {
+            name: '다크 에리어 심연',
+            stages: [3, 4],
+            pool: ['metalgreymon','skullgreymon','weregarurumon','holyangemon','angewomon','atlurkabuterimon','garudamon','lillymon','zudomon','aeroveedramon','paildramon','wargrowlmon','taomon','rapidmon','antylamon','machgaogamon','megaseadramon','cyberdramon','wingdramon','groundramon','myotismon','ladydevimon','baalmon','dorugreymon','saviorhackmon','metalgreymon_virus','blackweregarurumon','jewelbeemon','rizegreymon','vritramon','garmmon','canoweissmon','flaremon','crescemon','infermon','kimeramon'],
+            bosses: ['venommyotismon','lilithmon','barbamon','leviamon','belphemon_sm','pinocchimon','mugendramon','piedmon','beelzemon','blackwargreymon','metalgarurumon_b','cherubimon_evil','grankuwagamon','breakdramon','diaboromon','millenniummon']
+        },
+        {
+            name: '올림푸스 신전',
+            stages: [3, 4],
+            pool: ['coronamon','lunamon','firamon','lekismon','flaremon','crescemon','agnimon','wolfmon','vritramon','garmmon','canoweissmon','angewomon','holyangemon','antylamon','taomon','rapidmon','aeroveedramon','wingdramon','dorugreymon','saviorhackmon','jewelbeemon','rizegreymon','machgaogamon','garudamon','lillymon','zudomon','atlurkabuterimon','wargreymon','metalgarurumon','sakuyamon','megagargomon','justimon','siriusmon','ulforceveedramon','magnamon'],
+            bosses: ['apollomon','dianamon','ophanimon','seraphimon','holydramon','cherubimon_good','kaisergreymon','magnagarurumon','gallantmon','alphamon','jesmon','herculeskabuterimon','hououmon','rosemon','vikemon','metalseadramon','slayerdramon','miragegaogamon','shinegreymon']
+        },
+        {
+            name: '창세와 종말',
+            stages: [4, 5],
+            pool: ['wargreymon','metalgarurumon','seraphimon','ophanimon','holydramon','herculeskabuterimon','hououmon','rosemon','vikemon','ulforceveedramon','magnamon','imperialdramon_dm','imperialdramon_fm','gallantmon','sakuyamon','megagargomon','cherubimon_good','cherubimon_evil','miragegaogamon','metalseadramon','justimon','slayerdramon','breakdramon','venommyotismon','lilithmon','barbamon','leviamon','belphemon_sm','pinocchimon','mugendramon','piedmon','beelzemon','alphamon','jesmon','blackwargreymon','metalgarurumon_b','grankuwagamon','shinegreymon','kaisergreymon','magnagarurumon','siriusmon','apollomon','dianamon','diaboromon','millenniummon'],
+            bosses: ['omegamon','omegamon_mm','mastemon','imperialdramon_pm','gallantmon_cm','miragegaogamon_bm','examon','belialvamdemon','belphemon_rm','apocalymon','beelzemon_bm','alphamon_ouryuken','jesmon_gx','omegamon_zwart','omegamon_zwart_d','grandiskuwagamon','shinegreymon_bm','susanoomon','gracenovamon','armageddemon','moonmillenniummon']
+        }
     ];
 
     const RUN_ITEMS_DB = {
@@ -2528,34 +2556,48 @@
         }
 
         const enemySpecs = [];
+        const usedIds = new Set();
+
+        // 현재 웨이브에 맞는 전체 종 풀(루체몬 계열 제외)을 보조 풀로 사용해 다양한 디지몬 출현
+        const allowedStages = biome.stages || [1, 2];
+        const globalStagePool = SPECIES_LIST
+            .filter(s => allowedStages.includes(s.stage) && !s.id.startsWith('lucemon'))
+            .map(s => s.id);
+
+        function pickDiverseEnemyId(primaryPool) {
+            const useGlobal = globalStagePool.length > 0 && Math.random() < 0.35;
+            const source = useGlobal ? globalStagePool : primaryPool;
+            const candidates = source.filter(id => !usedIds.has(id) && !id.startsWith('lucemon'));
+            const list = candidates.length > 0 ? candidates : primaryPool;
+            const picked = list[Math.floor(Math.random() * list.length)] || 'agumon';
+            usedIds.add(picked);
+            return picked;
+        }
+
         if (isFinal) {
             enemySpecs.push({ id: 'moonmillenniummon', boss: true, final: false });
             enemySpecs.push({ id: 'zeedmillenniummon', boss: true, final: true });
             enemySpecs.push({ id: 'apocalymon', boss: true, final: false });
         } else if (isBoss) {
-            const bossId = biome.bosses[Math.floor(Math.random() * biome.bosses.length)];
-            const sub1 = biome.pool[Math.floor(Math.random() * biome.pool.length)];
-            const sub2 = biome.pool[Math.floor(Math.random() * biome.pool.length)];
+            const bossId = pickDiverseEnemyId(biome.bosses);
+            const sub1 = pickDiverseEnemyId(biome.pool);
+            const sub2 = pickDiverseEnemyId(biome.pool);
             enemySpecs.push({ id: sub1, boss: false, final: false });
             enemySpecs.push({ id: bossId, boss: true, final: false });
             enemySpecs.push({ id: sub2, boss: false, final: false });
         } else {
             const count = w === 1 ? 2 : (w <= 4 && Math.random() < 0.45 ? 2 : 3);
             for (let i = 0; i < count; i++) {
-                const id = biome.pool[Math.floor(Math.random() * biome.pool.length)];
-                enemySpecs.push({ id, boss: false, final: false });
+                enemySpecs.push({ id: pickDiverseEnemyId(biome.pool), boss: false, final: false });
             }
         }
 
-        // 루체몬 계열 희귀 등장 확률 보정 (웨이브 2 이상 일반/보스 웨이브)
-        if (!isFinal && w >= 2 && !enemySpecs.some(s => s.id.startsWith('lucemon'))) {
-            const lucemonRate = isBoss ? 0.12 : 0.08;
-            if (Math.random() < lucemonRate) {
-                const targetLucemon = w < 25 ? 'lucemon' : (w < 60 ? 'lucemon_fm' : 'lucemon_sm');
-                const replaceIdx = isBoss ? 1 : Math.floor(Math.random() * enemySpecs.length);
-                if (enemySpecs[replaceIdx]) {
-                    enemySpecs[replaceIdx].id = targetLucemon;
-                }
+        // 루체몬 계열 초희귀 등장 확률 (100스테이지당 약 1회 = 1%)
+        if (!isFinal && w >= 2 && Math.random() < 0.01) {
+            const targetLucemon = w < 30 ? 'lucemon' : (w < 80 ? 'lucemon_fm' : 'lucemon_sm');
+            const replaceIdx = isBoss ? 1 : Math.floor(Math.random() * enemySpecs.length);
+            if (enemySpecs[replaceIdx]) {
+                enemySpecs[replaceIdx].id = targetLucemon;
             }
         }
 
@@ -3220,6 +3262,7 @@
             const evos = sp.evos.filter(e => m.lv >= e.reqLv);
             const jogs = getAvailableJogressFor(m);
             const selItem = ui.draftSelectedItem ? RUN_ITEMS_DB[ui.draftSelectedItem] : null;
+            const evoCoreCnt = (bag.evo_core || 0);
 
             return `<div class="bg-slate-950/85 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2">
                 <div class="flex items-center justify-between gap-2">
@@ -3240,7 +3283,10 @@
                         <button onclick="releasePartyMember('${m.uid}')" ${state.run.party.length <= 1 ? 'disabled' : ''} class="cyber-btn px-2 h-6 rounded bg-rose-950/70 border border-rose-500/40 text-rose-300 text-[10px] font-black">방출</button>
                     </div>
                 </div>
-                ${selItem ? `<button onclick="useBagItem('${selItem.id}', '${m.uid}')" class="cyber-btn w-full py-1.5 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-[11px] font-black">${selItem.icon} ${selItem.name} 적용하기</button>` : ''}
+                ${renderEvoRoadmapHtml(m)}
+                ${selItem ? (selItem.id === 'evo_core'
+                    ? `<button onpointerdown="startHoldEvoCore(event, '${m.uid}')" style="touch-action:none;" class="cyber-btn w-full py-1.5 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-[11px] font-black">🧬 진화 코어 적용 (×${evoCoreCnt} · 꾹 누르기 연속)</button>`
+                    : `<button onclick="useBagItem('${selItem.id}', '${m.uid}')" class="cyber-btn w-full py-1.5 rounded-lg bg-amber-500/20 border border-amber-400 text-amber-200 text-[11px] font-black">${selItem.icon} ${selItem.name} 적용하기</button>`) : ''}
                 ${evos.length ? `<div class="flex flex-wrap gap-1.5">${evos.map(e => {
                     const tsp = getSpecies(e.to);
                     return `<button onclick="evolveMember('${m.uid}', '${e.to}')" class="cyber-btn flex-1 py-1.5 px-2 rounded-lg bg-emerald-500/20 border border-emerald-400 text-emerald-200 text-[11px] font-black">🧬 ${tsp.name} 진화!</button>`;
@@ -3304,7 +3350,7 @@
             }
             return `<div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 flex flex-col gap-2">
                 <div>
-                    <div class="text-xs font-black text-white">${it.icon} ${it.name} <span class="text-amber-300">×${bag[it.id]}</span></div>
+                    <div class="text-xs font-black text-white">${it.icon} ${it.name} <span class="text-amber-300">×${bag[it.id]}</span>${it.id === 'evo_core' ? ' <span class="text-[10px] text-cyan-300">(꾹 누르기 연속)</span>' : ''}</div>
                     <div class="text-[10px] text-slate-400 mt-0.5">${it.desc}</div>
                 </div>
                 <div class="grid grid-cols-2 gap-1.5">
@@ -3312,8 +3358,11 @@
                         const sp = getSpecies(m.speciesId);
                         const st = calcMemberStats(m);
                         const invalid = (it.id === 'revive_disk' && m.hp > 0) || (it.id === 'heal_disk' && (m.hp <= 0 || m.hp >= st.maxHp));
-                        return `<button onclick="useBagItem('${it.id}', '${m.uid}')" ${invalid ? 'disabled' : ''} class="cyber-btn px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-bold text-slate-200 truncate">
-                            ${sp.name} (${m.hp}/${st.maxHp})
+                        const triggerAttr = it.id === 'evo_core'
+                            ? `onpointerdown="startHoldEvoCore(event, '${m.uid}')" style="touch-action:none;"`
+                            : `onclick="useBagItem('${it.id}', '${m.uid}')"`;
+                        return `<button ${triggerAttr} ${invalid ? 'disabled' : ''} class="cyber-btn px-2 py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-[10px] font-bold text-slate-200 truncate">
+                            ${sp.name} Lv.${m.lv} (${m.hp}/${st.maxHp})
                         </button>`;
                     }).join('')}
                 </div>
@@ -3321,8 +3370,60 @@
         }).join('');
     }
 
-    window.useBagItem = function (itemId, memberUid) {
-        if (!state.run || !state.run.bag || (state.run.bag[itemId] || 0) <= 0) return;
+    // 공용 길게 누르기(꾹 누르기) 자동 반복 컨트롤러 (데이터 특훈 / 진화 코어)
+    const holdCtrl = {
+        timeoutId: null,
+        intervalId: null,
+        active: false
+    };
+
+    window.stopHoldAction = function () {
+        if (holdCtrl.timeoutId) {
+            clearTimeout(holdCtrl.timeoutId);
+            holdCtrl.timeoutId = null;
+        }
+        if (holdCtrl.intervalId) {
+            clearInterval(holdCtrl.intervalId);
+            holdCtrl.intervalId = null;
+        }
+        holdCtrl.active = false;
+    };
+
+    function beginHoldAction(e, actionFn) {
+        if (e && e.button !== undefined && e.button !== 0) return;
+        if (e && e.cancelable) e.preventDefault();
+        window.stopHoldAction();
+        holdCtrl.active = true;
+
+        if (!actionFn(false)) {
+            window.stopHoldAction();
+            return;
+        }
+
+        holdCtrl.timeoutId = setTimeout(() => {
+            if (!holdCtrl.active) return;
+            holdCtrl.intervalId = setInterval(() => {
+                if (!holdCtrl.active || !actionFn(true)) {
+                    window.stopHoldAction();
+                }
+            }, 85);
+        }, 300);
+    }
+
+    window.addEventListener('pointerup', window.stopHoldAction);
+    window.addEventListener('pointercancel', window.stopHoldAction);
+    window.addEventListener('blur', window.stopHoldAction);
+
+    window.startHoldTrain = function (e, key) {
+        beginHoldAction(e, (isRepeat) => window.upgradeRunTrain(key, isRepeat));
+    };
+
+    window.startHoldEvoCore = function (e, memberUid) {
+        beginHoldAction(e, (isRepeat) => window.useBagItem('evo_core', memberUid, isRepeat));
+    };
+
+    window.useBagItem = function (itemId, memberUid, isRepeat = false) {
+        if (!state.run || !state.run.bag || (state.run.bag[itemId] || 0) <= 0) return false;
 
         if (itemId === 'full_heal') {
             state.run.bag[itemId] -= 1;
@@ -3337,18 +3438,18 @@
             showToast('✨ 파티 전원 HP·SP 100% 회복!');
         } else {
             const m = state.run.party.find(x => x.uid === memberUid);
-            if (!m) return;
+            if (!m) return false;
             const sp = getSpecies(m.speciesId);
             const st = calcMemberStats(m);
 
             if (itemId === 'heal_disk') {
-                if (m.hp <= 0 || m.hp >= st.maxHp) { showToast('회복할 수 없는 대상입니다.'); return; }
+                if (m.hp <= 0 || m.hp >= st.maxHp) { if (!isRepeat) showToast('회복할 수 없는 대상입니다.'); return false; }
                 state.run.bag[itemId] -= 1;
                 m.hp = Math.min(st.maxHp, m.hp + Math.floor(st.maxHp * 0.55));
                 SFX.play('heal');
                 showToast(`💚 ${sp.name} 체력 회복!`);
             } else if (itemId === 'revive_disk') {
-                if (m.hp > 0) { showToast('기절한 아군에게만 사용할 수 있습니다.'); return; }
+                if (m.hp > 0) { if (!isRepeat) showToast('기절한 아군에게만 사용할 수 있습니다.'); return false; }
                 state.run.bag[itemId] -= 1;
                 m.hp = Math.max(1, Math.floor(st.maxHp * 0.6));
                 m.sp = Math.floor(st.maxSp * 0.5);
@@ -3367,8 +3468,8 @@
                 const nst = calcMemberStats(m);
                 m.hp = nst.maxHp;
                 m.sp = nst.maxSp;
-                SFX.play('evo');
-                showToast(`🧬 ${sp.name} Lv.${m.lv} 달성 & 완전 회복!`);
+                if (!isRepeat) SFX.play('evo');
+                showToast(`🧬 ${sp.name} Lv.${m.lv} 달성! (잔여 진화코어 ${state.run.bag[itemId]})`);
             }
         }
 
@@ -3379,8 +3480,13 @@
         renderAll();
         if (draftState.active) renderDraftModal();
         if (!document.getElementById('item-modal').classList.contains('hidden')) {
-            closeItemModal();
+            if (itemId === 'evo_core' && (state.run.bag.evo_core || 0) > 0) {
+                renderItemModal();
+            } else {
+                closeItemModal();
+            }
         }
+        return true;
     };
 
     window.openSwapModal = function (forced = false, deadSlotIdx = -1) {
@@ -3450,25 +3556,81 @@
     function triggerRunGameOver(clearedClassic) {
         const w = state.run ? state.run.wave : 1;
         const metaBitEarned = Math.floor(w * 16 + ((state.run && state.run.runBit) || 0) * 0.3);
-        state.meta.bit = (state.meta.bit || 0) + metaBitEarned;
         if (w > (state.meta.bestWave || 0)) state.meta.bestWave = w;
 
-        document.getElementById('go-title').textContent = clearedClassic ? '🏆 200웨이브 완전 제패!' : '💀 런 종료';
-        document.getElementById('go-subtitle').textContent = clearedClassic
-            ? '디지털 월드의 최강 테이머로 등극했습니다! 무한 모드에 도전해 보세요.'
-            : `Wave ${w}에서 파티가 전멸했습니다. 스타터와 전략을 재정비해 다시 도전하세요!`;
-        document.getElementById('go-summary-box').innerHTML = `
-            <div class="flex justify-between"><span class="text-slate-400">도달 웨이브</span><span class="font-black text-cyan-300">Wave ${w}</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">정산 메타 Bit</span><span class="font-black text-amber-300">+🪙 ${metaBitEarned.toLocaleString()}</span></div>
-            <div class="flex justify-between"><span class="text-slate-400">데이터 특훈</span><span class="font-bold text-slate-300">새 런 시작 시 초기화</span></div>
-        `;
-        state.run = null;
-        saveGame();
+        const actionsEl = document.getElementById('go-actions');
+
+        if (clearedClassic) {
+            // 200웨이브 제패 시 무한 모드 진입 또는 스테이지 모드 재도전 선택
+            document.getElementById('go-title').textContent = '🏆 200웨이브 완전 제패!';
+            document.getElementById('go-subtitle').textContent = '클래식 스테이지 모드를 정복했습니다! 현재 파티로 무한 모드(201W~)에 도전하거나 로비로 복귀해 스테이지 모드에 재도전하세요.';
+            document.getElementById('go-summary-box').innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-400">달성 웨이브</span><span class="font-black text-cyan-300">Wave 200 (CLEAR!)</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">200W 제패 보상</span><span class="font-black text-fuchsia-300">🎟️ +5 · 메타 🪙 +1,200</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">로비 복귀 시 정산</span><span class="font-black text-amber-300">+🪙 ${metaBitEarned.toLocaleString()}</span></div>
+            `;
+            if (actionsEl) {
+                actionsEl.innerHTML = `
+                    <button onclick="continueToEndlessMode()" class="cyber-btn w-full py-3 rounded-xl bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-600 text-white font-black text-sm shadow-lg">
+                        ∞ 무한 모드로 계속 도전 (Wave 201 ▶)
+                    </button>
+                    <button onclick="finishRunToLobby(true)" class="cyber-btn w-full py-2.5 rounded-xl bg-slate-800 border border-cyan-500/40 text-cyan-200 font-black text-xs">
+                        🏆 로비로 복귀 (스테이지 모드 재도전)
+                    </button>
+                `;
+            }
+            saveGame();
+        } else {
+            state.meta.bit = (state.meta.bit || 0) + metaBitEarned;
+            document.getElementById('go-title').textContent = '💀 런 종료';
+            document.getElementById('go-subtitle').textContent = `Wave ${w}에서 파티가 전멸했습니다. 스타터와 전략을 재정비해 다시 도전하세요!`;
+            document.getElementById('go-summary-box').innerHTML = `
+                <div class="flex justify-between"><span class="text-slate-400">도달 웨이브</span><span class="font-black text-cyan-300">Wave ${w}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">정산 메타 Bit</span><span class="font-black text-amber-300">+🪙 ${metaBitEarned.toLocaleString()}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">데이터 특훈</span><span class="font-bold text-slate-300">새 런 시작 시 초기화</span></div>
+            `;
+            if (actionsEl) {
+                actionsEl.innerHTML = `
+                    <button onclick="finishRunToLobby(false)" class="cyber-btn w-full py-3 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-600 text-slate-950 font-black text-sm">
+                        로비로 복귀
+                    </button>
+                `;
+            }
+            state.run = null;
+            saveGame();
+        }
+
         document.getElementById('gameover-modal').classList.remove('hidden');
         renderAll();
     }
 
-    window.finishRunToLobby = function () {
+    window.continueToEndlessMode = function () {
+        if (!state.run) return;
+        state.run.mode = 'endless';
+        state.run.wave = 201;
+        state.run.party.forEach(m => {
+            const st = calcMemberStats(m);
+            if (m.hp > 0) {
+                m.hp = st.maxHp;
+                m.sp = st.maxSp;
+            }
+        });
+        document.getElementById('gameover-modal').classList.add('hidden');
+        saveGame();
+        startWaveBattle();
+        showToast('∞ 무한 모드 돌입! Wave 201 전투 시작!');
+    };
+
+    window.finishRunToLobby = function (settleClearRun = false) {
+        if (settleClearRun && state.run) {
+            const w = state.run.wave || 200;
+            const metaBitEarned = Math.floor(w * 16 + ((state.run.runBit || 0) * 0.3));
+            state.meta.bit = (state.meta.bit || 0) + metaBitEarned;
+            state.run = null;
+            state.lobby.mode = 'classic';
+            saveGame();
+            showToast(`🏆 제패 정산 완료! 메타 Bit +🪙${metaBitEarned.toLocaleString()}`);
+        }
         document.getElementById('gameover-modal').classList.add('hidden');
         switchTab('run');
     };
@@ -3476,6 +3638,42 @@
     /* =========================================================================
        11. 파티 / 진화 / 조그레스 / 방출 탭
        ========================================================================= */
+    function renderEvoRoadmapHtml(m) {
+        if (!m) return '';
+        const sp = getSpecies(m.speciesId);
+        const normalEvos = sp.evos || [];
+        const jogRecipes = JOGRESS_RECIPES.filter(r => r.a === sp.id || r.b === sp.id);
+
+        if (normalEvos.length === 0 && jogRecipes.length === 0) {
+            return `<div class="text-[10px] text-slate-500 bg-slate-950/60 border border-slate-800/70 rounded-lg px-2 py-1">최종 진화 단계</div>`;
+        }
+
+        const badges = [];
+        normalEvos.forEach(e => {
+            const tsp = getSpecies(e.to);
+            const ok = m.lv >= e.reqLv;
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold ${ok ? 'bg-emerald-500/20 border-emerald-400/60 text-emerald-200' : 'bg-slate-950 border-slate-700 text-slate-300'}">
+                ▶ ${tsp.name} <span class="${ok ? 'text-emerald-300 font-black' : 'text-amber-300'}">(Lv.${e.reqLv}${ok ? ' ✓' : ''})</span>
+            </span>`);
+        });
+
+        jogRecipes.forEach(r => {
+            const partnerId = r.a === sp.id ? r.b : r.a;
+            const partnerSp = getSpecies(partnerId);
+            const resultSp = getSpecies(r.result);
+            const hasPartner = state.run && state.run.party.some(p => p.uid !== m.uid && p.speciesId === partnerId && p.lv >= r.reqLv);
+            const ok = m.lv >= r.reqLv && hasPartner;
+            badges.push(`<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-bold ${ok ? 'bg-fuchsia-500/20 border-fuchsia-400/60 text-fuchsia-200' : 'bg-slate-950 border-fuchsia-500/30 text-fuchsia-300/90'}">
+                ✨ +${partnerSp.name} → ${resultSp.name} <span class="text-amber-300">(Lv.${r.reqLv})</span>
+            </span>`);
+        });
+
+        return `<div class="flex flex-wrap items-center gap-1 bg-slate-950/60 border border-slate-800/80 rounded-lg px-2 py-1.5">
+            <span class="text-[10px] font-black text-slate-400 mr-0.5">다음 진화:</span>
+            ${badges.join('')}
+        </div>`;
+    }
+
     function getAvailableJogressFor(mon) {
         if (!state.run || !mon) return [];
         const res = [];
@@ -3587,12 +3785,13 @@
 
         const bag = state.run.bag || {};
         const bagEntries = Object.values(RUN_ITEMS_DB).filter(it => (bag[it.id] || 0) > 0);
+        const evoCoreCnt = bag.evo_core || 0;
 
         wrap.innerHTML = `
             <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
                 <div>
                     <div class="text-xs font-black text-cyan-300">🧬 현재 파티 (${state.run.party.length} / 6)</div>
-                    <div class="text-[10px] text-slate-400 mt-0.5">전열 1~3번이 전투에 출전하며 ▲/▼로 순서를 변경할 수 있습니다.</div>
+                    <div class="text-[10px] text-slate-400 mt-0.5">전열 1~3번 출전 · 진화 코어 보유: <span class="text-amber-300 font-black">${evoCoreCnt}개</span></div>
                 </div>
                 <button onclick="openItemModal()" class="cyber-btn px-2.5 py-1.5 rounded-xl bg-amber-500/20 border border-amber-400/50 text-amber-200 text-xs font-black shrink-0">
                     🎒 아이템 (${bagEntries.reduce((s, i) => s + (bag[i.id] || 0), 0)})
@@ -3606,7 +3805,6 @@
                 const nextExp = getExpToNext(m.lv);
                 const expPct = Math.min(100, Math.round(((m.exp || 0) / nextExp) * 100));
                 const readyEvos = sp.evos.filter(e => m.lv >= e.reqLv);
-                const upcomingEvos = sp.evos.filter(e => m.lv < e.reqLv);
                 const jogs = getAvailableJogressFor(m);
 
                 return `<div class="bg-slate-900 border ${readyEvos.length || jogs.length ? 'border-emerald-400/60' : 'border-slate-800'} rounded-2xl p-3 flex flex-col gap-2">
@@ -3635,10 +3833,16 @@
                         </div>
                     </div>
 
+                    ${renderEvoRoadmapHtml(m)}
+
                     <div class="grid grid-cols-2 gap-1.5 text-[10px]">
                         <div class="bg-slate-950/80 border border-indigo-500/25 rounded-lg px-2 py-1 text-indigo-200 truncate">⚡ ${sp.skill.name} (SP ${sp.skill.sp})</div>
                         <div class="bg-slate-950/80 border border-fuchsia-500/25 rounded-lg px-2 py-1 text-fuchsia-200 truncate">✨ ${sp.skill2.name} (SP ${sp.skill2.sp})</div>
                     </div>
+
+                    ${evoCoreCnt > 0 ? `<button onpointerdown="startHoldEvoCore(event, '${m.uid}')" style="touch-action:none;" class="cyber-btn w-full py-2 rounded-xl bg-amber-500/15 border border-amber-400/60 text-amber-200 font-black text-xs">
+                        🧬 진화 코어 사용 (Lv.+5 · 보유 ${evoCoreCnt}개 · 꾹 누르기 연속)
+                    </button>` : ''}
 
                     ${readyEvos.length ? `<div class="flex flex-wrap gap-1.5">${readyEvos.map(e => {
                         const tsp = getSpecies(e.to);
@@ -3650,8 +3854,6 @@
                         const psp = getSpecies(j.partner.speciesId);
                         return `<button onclick="jogressMember('${m.uid}', '${j.partner.uid}', '${j.recipe.result}')" class="cyber-btn flex-1 py-2 px-2.5 rounded-xl bg-gradient-to-r from-fuchsia-500 to-purple-500 text-white font-black text-xs">✨ +${psp.name} → ${rsp.name} 조그레스!</button>`;
                     }).join('')}</div>` : ''}
-
-                    ${!readyEvos.length && upcomingEvos.length ? `<div class="text-[10px] text-slate-400">다음 진화: ${upcomingEvos.map(e => `${getSpecies(e.to).name}(Lv.${e.reqLv})`).join(' / ')}</div>` : ''}
                 </div>`;
             }).join('')}
         `;
@@ -3707,20 +3909,19 @@
         const safeLv = Math.max(0, Math.floor(lv || 0));
         return Math.floor(80 + safeLv * 65 + Math.pow(safeLv, 1.45) * 20);
     }
-
-    window.upgradeRunTrain = function (key) {
+    window.upgradeRunTrain = function (key, isRepeat = false) {
         if (!state.run) {
-            showToast('모험 출격 후 현재 파티에 적용할 수 있습니다!');
-            return;
+            if (!isRepeat) showToast('모험 출격 후 현재 파티에 적용할 수 있습니다!');
+            return false;
         }
-        if (!['hp', 'atk', 'def', 'spd'].includes(key)) return;
+        if (!['hp', 'atk', 'def', 'spd'].includes(key)) return false;
         if (!state.run.train) state.run.train = { hp: 0, atk: 0, def: 0, spd: 0 };
 
         const cur = state.run.train[key] || 0;
         const cost = getRunTrainCost(cur);
         if ((state.run.runBit || 0) < cost) {
-            showToast('현재 런 Bit가 부족합니다!');
-            return;
+            if (!isRepeat) showToast('현재 런 Bit가 부족합니다!');
+            return false;
         }
 
         const prevMaxHps = key === 'hp'
@@ -3743,6 +3944,7 @@
 
         saveGame();
         renderAll();
+        return true;
     };
 
     function renderLabTab() {
@@ -3801,7 +4003,7 @@
                     <span class="text-[11px] font-black text-amber-300 bg-slate-950 px-2 py-0.5 rounded-lg border border-amber-500/30">런 🪙${runBit.toLocaleString()}</span>
                 </div>
                 <p class="text-[10px] text-slate-400 mb-2.5">
-                    ${hasRun ? '현재 모험 중인 파티에만 적용되며, 새로 시작하면 특훈 레벨이 초기화됩니다.' : '현재 진행 중인 런이 없습니다. 모험 탭에서 출격한 뒤 특훈할 수 있습니다.'}
+                    ${hasRun ? '현재 모험 중인 파티에만 적용(새 런 시 초기화) · 버튼을 꾹 누르면 연속 강화됩니다.' : '현재 진행 중인 런이 없습니다. 모험 탭에서 출격한 뒤 특훈할 수 있습니다.'}
                 </p>
                 <div class="flex flex-col gap-2">
                     ${items.map(it => {
@@ -3813,7 +4015,7 @@
                                 <div class="text-xs font-black text-white">${it.name} <span class="text-cyan-300">Lv.${lv}</span></div>
                                 <div class="text-[10px] text-slate-400 mt-0.5">${it.desc}</div>
                             </div>
-                            <button onclick="upgradeRunTrain('${it.key}')" ${canBuy ? '' : 'disabled'} class="cyber-btn px-3 py-1.5 rounded-lg bg-cyan-600 text-slate-950 font-black text-xs shrink-0">
+                            <button onpointerdown="startHoldTrain(event, '${it.key}')" style="touch-action:none;" ${canBuy ? '' : 'disabled'} class="cyber-btn px-3 py-1.5 rounded-lg bg-cyan-600 text-slate-950 font-black text-xs shrink-0">
                                 🪙${cost.toLocaleString()}
                             </button>
                         </div>`;
